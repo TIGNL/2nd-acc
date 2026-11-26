@@ -1,0 +1,6 @@
+{
+  "name": "ITN Browser",
+  "description": "A feature-rich Material 3 WebView browser with multi-tab management, bookmarks, history, and reader mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
