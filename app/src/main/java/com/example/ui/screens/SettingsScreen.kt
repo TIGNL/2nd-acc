@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -12,11 +13,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     viewModel: BrowserViewModel,
@@ -29,15 +31,33 @@ fun SettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Settings", fontSize = 18.sp) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .statusBarsPadding()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.size(48.dp)
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-            )
+                    Text(
+                        text = "Settings",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+            }
         }
     ) { padding ->
         LazyColumn(
@@ -79,11 +99,12 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp)
+                                    .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) }
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(8.dp),
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -96,11 +117,7 @@ fun SettingsScreen(
                                             .basicMarquee()
                                             .padding(end = 8.dp)
                                     )
-                                    Switch(
-                                        checked = isJavaScriptEnabled,
-                                        onCheckedChange = { viewModel.toggleJavaScript(it) },
-                                        modifier = Modifier.height(32.dp)
-                                    )
+                                    CompactToggle(checked = isJavaScriptEnabled)
                                 }
                             }
                             Surface(
@@ -114,11 +131,12 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp)
+                                    .clickable { viewModel.toggleDesktopMode(!isDesktopMode) }
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(8.dp),
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -131,11 +149,7 @@ fun SettingsScreen(
                                             .basicMarquee()
                                             .padding(end = 8.dp)
                                     )
-                                    Switch(
-                                        checked = isDesktopMode,
-                                        onCheckedChange = { viewModel.toggleDesktopMode(it) },
-                                        modifier = Modifier.height(32.dp)
-                                    )
+                                    CompactToggle(checked = isDesktopMode)
                                 }
                             }
                         }
@@ -175,11 +189,12 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(48.dp)
+                                    .clickable { viewModel.toggleDarkMode(!isDarkMode) }
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(8.dp),
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -192,11 +207,7 @@ fun SettingsScreen(
                                             .basicMarquee()
                                             .padding(end = 8.dp)
                                     )
-                                    Switch(
-                                        checked = isDarkMode,
-                                        onCheckedChange = { viewModel.toggleDarkMode(it) },
-                                        modifier = Modifier.height(32.dp)
-                                    )
+                                    CompactToggle(checked = isDarkMode)
                                 }
                             }
 
@@ -217,7 +228,7 @@ fun SettingsScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(8.dp),
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -274,7 +285,7 @@ fun SettingsScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxSize()
-                                        .padding(8.dp),
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(

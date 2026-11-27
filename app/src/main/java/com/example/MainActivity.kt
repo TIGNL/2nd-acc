@@ -26,10 +26,10 @@ class MainActivity : ComponentActivity() {
             val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
             val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
 
-            // 1. Density Normalization based on Huawei Y9 Prime 2019 (480dp design width baseline)
+            // 1. Density Normalization based on 360dp design width baseline (Huawei Y9 Prime standard)
             val displayMetrics = resources.displayMetrics
             val screenWidthPx = displayMetrics.widthPixels.toFloat()
-            val targetDensity = screenWidthPx / 480f
+            val targetDensity = screenWidthPx / 360f
 
             val currentSystemDensity = LocalDensity.current
             val activeDensity = if (isFollowSystemDpi) currentSystemDensity.density else targetDensity

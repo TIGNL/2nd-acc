@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,11 +12,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccessibilityScreen(
     viewModel: BrowserViewModel,
@@ -25,15 +28,33 @@ fun AccessibilityScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("Accessibility", fontSize = 18.sp) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surface)
+                    .statusBarsPadding()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.size(48.dp)
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
-            )
+                    Text(
+                        text = "Accessibility",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
+                }
+            }
         }
     ) { padding ->
         LazyColumn(
@@ -68,11 +89,12 @@ fun AccessibilityScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp)
+                                .clickable { viewModel.toggleFollowSystemFont(!isFollowSystemFont) }
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(8.dp),
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -85,11 +107,7 @@ fun AccessibilityScreen(
                                         .basicMarquee()
                                         .padding(end = 8.dp)
                                 )
-                                Switch(
-                                    checked = isFollowSystemFont,
-                                    onCheckedChange = { viewModel.toggleFollowSystemFont(it) },
-                                    modifier = Modifier.height(32.dp)
-                                )
+                                CompactToggle(checked = isFollowSystemFont)
                             }
                         }
 
@@ -105,11 +123,12 @@ fun AccessibilityScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp)
+                                .clickable { viewModel.toggleFollowSystemDpi(!isFollowSystemDpi) }
                         ) {
                             Row(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(8.dp),
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -122,11 +141,7 @@ fun AccessibilityScreen(
                                         .basicMarquee()
                                         .padding(end = 8.dp)
                                 )
-                                Switch(
-                                    checked = isFollowSystemDpi,
-                                    onCheckedChange = { viewModel.toggleFollowSystemDpi(it) },
-                                    modifier = Modifier.height(32.dp)
-                                )
+                                CompactToggle(checked = isFollowSystemDpi)
                             }
                         }
                     }
