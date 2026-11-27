@@ -270,9 +270,28 @@ fun BrowserScreen(
                 .padding(paddingValues)
         ) {
             activeTab?.let { tab ->
-                AndroidView(
-                    factory = { context ->
-                        WebView(context).apply {
+                key(isFollowSystemDpi, isFollowSystemFont) {
+                    AndroidView(
+                        factory = { context ->
+                        val displayMetrics = context.resources.displayMetrics
+                        val screenWidthPx = displayMetrics.widthPixels.toFloat()
+                        val targetDensity = screenWidthPx / 360f
+
+                        val activeDensity = if (isFollowSystemDpi) displayMetrics.density else targetDensity
+                        val activeDensityDpi = if (isFollowSystemDpi) context.resources.configuration.densityDpi else (targetDensity * 160).toInt()
+
+                        val metrics = android.util.DisplayMetrics().apply {
+                            setTo(displayMetrics)
+                            density = activeDensity
+                            densityDpi = activeDensityDpi
+                            scaledDensity = density
+                        }
+                        val conf = android.content.res.Configuration(context.resources.configuration)
+                        val targetContext = context.createConfigurationContext(conf).apply {
+                            resources.displayMetrics.setTo(metrics)
+                        }
+
+                        WebView(targetContext).apply {
                             layoutParams = ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -284,20 +303,11 @@ fun BrowserScreen(
                             settings.builtInZoomControls = true
                             settings.displayZoomControls = false
 
-                            // Protection Shield: Font Scale & DPI / Resolution
+                            // Protection Shield: Font Scale
                             settings.textZoom = if (isFollowSystemFont) {
                                 (context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
                             } else {
                                 100
-                            }
-
-                            if (!isFollowSystemDpi) {
-                                val systemDensity = context.resources.displayMetrics.density
-                                val normalizedDensity = context.resources.displayMetrics.widthPixels / 360f
-                                val targetScale = ((normalizedDensity / systemDensity) * 100).toInt().coerceIn(50, 300)
-                                setInitialScale(targetScale)
-                            } else {
-                                setInitialScale(0)
                             }
 
                             if (isDesktopMode) {
@@ -386,4 +396,5 @@ fun BrowserScreen(
             }
         }
     }
+}
 }
