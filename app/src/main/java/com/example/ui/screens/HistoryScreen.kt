@@ -13,10 +13,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.viewmodel.BrowserViewModel
+
+private val GroupCardColor = Color(0x40404040)
 
 @Composable
 fun HistoryScreen(
@@ -25,6 +29,7 @@ fun HistoryScreen(
     onUrlSelected: (String) -> Unit
 ) {
     val history by viewModel.history.collectAsState()
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     Scaffold(
         topBar = {
@@ -53,6 +58,7 @@ fun HistoryScreen(
                             text = "History (${history.size})",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
+                            color = textColor,
                             modifier = Modifier.padding(start = 8.dp)
                         )
                     }
@@ -84,56 +90,55 @@ fun HistoryScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     item {
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(24.dp)),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(4.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp)
-                            ) {
-                                history.forEachIndexed { index, hist ->
-                                    val topRadius = if (index == 0) 20.dp else 0.dp
-                                    val bottomRadius = if (index == history.size - 1) 20.dp else 0.dp
-                                    Surface(
-                                        shape = RoundedCornerShape(
-                                            topStart = topRadius,
-                                            topEnd = topRadius,
-                                            bottomStart = bottomRadius,
-                                            bottomEnd = bottomRadius
-                                        ),
-                                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            history.forEachIndexed { index, hist ->
+                                val topRadius = if (index == 0) 24.dp else 0.dp
+                                val bottomRadius = if (index == history.size - 1) 24.dp else 0.dp
+                                Surface(
+                                    shape = RoundedCornerShape(
+                                        topStart = topRadius,
+                                        topEnd = topRadius,
+                                        bottomStart = bottomRadius,
+                                        bottomEnd = bottomRadius
+                                    ),
+                                    color = GroupCardColor,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .clickable { onUrlSelected(hist.url) }
+                                ) {
+                                    Row(
                                         modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(48.dp)
-                                            .clickable { onUrlSelected(hist.url) }
+                                            .fillMaxSize()
+                                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Row(
+                                        Text(
+                                            text = hist.title.ifBlank { hist.url },
+                                            fontSize = 16.sp,
+                                            color = textColor,
+                                            maxLines = 1,
                                             modifier = Modifier
-                                                .fillMaxSize()
-                                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                                                .weight(1f)
+                                                .basicMarquee()
+                                                .padding(end = 8.dp)
+                                        )
+                                        IconButton(
+                                            onClick = { viewModel.deleteHistory(hist.id) },
+                                            modifier = Modifier.size(32.dp)
                                         ) {
-                                            Text(
-                                                text = hist.title.ifBlank { hist.url },
-                                                fontSize = 16.sp,
-                                                maxLines = 1,
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .basicMarquee()
-                                                    .padding(end = 8.dp)
+                                            Icon(
+                                                Icons.Default.Delete,
+                                                contentDescription = "Delete item",
+                                                modifier = Modifier.size(18.dp),
+                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
-                                            IconButton(
-                                                onClick = { viewModel.deleteHistory(hist.id) },
-                                                modifier = Modifier.size(32.dp)
-                                            ) {
-                                                Icon(Icons.Default.Delete, contentDescription = "Delete item", modifier = Modifier.size(18.dp))
-                                            }
                                         }
                                     }
                                 }

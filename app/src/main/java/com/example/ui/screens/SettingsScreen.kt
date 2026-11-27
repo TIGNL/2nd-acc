@@ -13,11 +13,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
+
+private val GroupCardColor = Color(0x40404040)
 
 @Composable
 fun SettingsScreen(
@@ -28,6 +32,7 @@ fun SettingsScreen(
     val isJavaScriptEnabled by viewModel.isJavaScriptEnabled.collectAsState()
     val isDesktopMode by viewModel.isDesktopMode.collectAsState()
     val isDarkMode by viewModel.isDarkMode.collectAsState()
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     Scaffold(
         topBar = {
@@ -54,6 +59,7 @@ fun SettingsScreen(
                         text = "Settings",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
+                        color = textColor,
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
@@ -76,81 +82,76 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 8.dp)
                     )
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp)),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Column(
+                        Surface(
+                            shape = RoundedCornerShape(
+                                topStart = 24.dp,
+                                topEnd = 24.dp,
+                                bottomStart = 0.dp,
+                                bottomEnd = 0.dp
+                            ),
+                            color = GroupCardColor,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                .height(48.dp)
+                                .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) }
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(
-                                    topStart = 20.dp,
-                                    topEnd = 20.dp,
-                                    bottomStart = 0.dp,
-                                    bottomEnd = 0.dp
-                                ),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            Row(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) }
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
+                                Text(
+                                    text = "JavaScript Enabled",
+                                    fontSize = 16.sp,
+                                    color = textColor,
+                                    maxLines = 1,
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "JavaScript Enabled",
-                                        fontSize = 16.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .basicMarquee()
-                                            .padding(end = 8.dp)
-                                    )
-                                    CompactToggle(checked = isJavaScriptEnabled)
-                                }
+                                        .weight(1f)
+                                        .basicMarquee()
+                                        .padding(end = 8.dp)
+                                )
+                                CompactToggle(checked = isJavaScriptEnabled)
                             }
-                            Surface(
-                                shape = RoundedCornerShape(
-                                    topStart = 0.dp,
-                                    topEnd = 0.dp,
-                                    bottomStart = 20.dp,
-                                    bottomEnd = 20.dp
-                                ),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(
+                                topStart = 0.dp,
+                                topEnd = 0.dp,
+                                bottomStart = 24.dp,
+                                bottomEnd = 24.dp
+                            ),
+                            color = GroupCardColor,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clickable { viewModel.toggleDesktopMode(!isDesktopMode) }
+                        ) {
+                            Row(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleDesktopMode(!isDesktopMode) }
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
+                                Text(
+                                    text = "Desktop Site Mode",
+                                    fontSize = 16.sp,
+                                    color = textColor,
+                                    maxLines = 1,
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Desktop Site Mode",
-                                        fontSize = 16.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .basicMarquee()
-                                            .padding(end = 8.dp)
-                                    )
-                                    CompactToggle(checked = isDesktopMode)
-                                }
+                                        .weight(1f)
+                                        .basicMarquee()
+                                        .padding(end = 8.dp)
+                                )
+                                CompactToggle(checked = isDesktopMode)
                             }
                         }
                     }
@@ -166,88 +167,83 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 8.dp)
                     )
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp)),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Column(
+                        Surface(
+                            shape = RoundedCornerShape(
+                                topStart = 24.dp,
+                                topEnd = 24.dp,
+                                bottomStart = 0.dp,
+                                bottomEnd = 0.dp
+                            ),
+                            color = GroupCardColor,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                                .height(48.dp)
+                                .clickable { viewModel.toggleDarkMode(!isDarkMode) }
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(
-                                    topStart = 20.dp,
-                                    topEnd = 20.dp,
-                                    bottomStart = 0.dp,
-                                    bottomEnd = 0.dp
-                                ),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            Row(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleDarkMode(!isDarkMode) }
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
+                                Text(
+                                    text = "Dark Theme",
+                                    fontSize = 16.sp,
+                                    color = textColor,
+                                    maxLines = 1,
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Dark Theme",
-                                        fontSize = 16.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .basicMarquee()
-                                            .padding(end = 8.dp)
-                                    )
-                                    CompactToggle(checked = isDarkMode)
-                                }
+                                        .weight(1f)
+                                        .basicMarquee()
+                                        .padding(end = 8.dp)
+                                )
+                                CompactToggle(checked = isDarkMode)
                             }
+                        }
 
-                            // Accessibility Navigation
-                            Surface(
-                                shape = RoundedCornerShape(
-                                    topStart = 0.dp,
-                                    topEnd = 0.dp,
-                                    bottomStart = 20.dp,
-                                    bottomEnd = 20.dp
-                                ),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        // Accessibility Navigation
+                        Surface(
+                            shape = RoundedCornerShape(
+                                topStart = 0.dp,
+                                topEnd = 0.dp,
+                                bottomStart = 24.dp,
+                                bottomEnd = 24.dp
+                            ),
+                            color = GroupCardColor,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clickable { onOpenAccessibility() }
+                        ) {
+                            Row(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { onOpenAccessibility() }
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(
+                                Text(
+                                    text = "Accessibility",
+                                    fontSize = 16.sp,
+                                    color = textColor,
+                                    maxLines = 1,
                                     modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Accessibility",
-                                        fontSize = 16.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .basicMarquee()
-                                            .padding(end = 8.dp)
-                                    )
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.ArrowForward,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                        .weight(1f)
+                                        .basicMarquee()
+                                        .padding(end = 8.dp)
+                                )
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
                     }
@@ -263,42 +259,29 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 8.dp)
                     )
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
+                    Surface(
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        color = GroupCardColor,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .clickable { viewModel.clearHistory() }
                     ) {
-                        Column(
+                        Row(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp)
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(20.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            Text(
+                                text = "Clear All History",
+                                fontSize = 16.sp,
+                                color = MaterialTheme.colorScheme.error,
+                                maxLines = 1,
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.clearHistory() }
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Clear All History",
-                                        fontSize = 16.sp,
-                                        color = MaterialTheme.colorScheme.error,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .basicMarquee()
-                                    )
-                                }
-                            }
+                                    .weight(1f)
+                                    .basicMarquee()
+                            )
                         }
                     }
                 }

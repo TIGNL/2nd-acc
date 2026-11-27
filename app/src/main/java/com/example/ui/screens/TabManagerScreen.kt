@@ -13,10 +13,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.viewmodel.BrowserViewModel
+
+private val GroupCardColor = Color(0x40404040)
+private val ActiveTabColor = Color(0x70555555)
 
 @Composable
 fun TabManagerScreen(
@@ -26,6 +31,7 @@ fun TabManagerScreen(
 ) {
     val tabs by viewModel.tabs.collectAsState()
     val activeTabId by viewModel.activeTabId.collectAsState()
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     Scaffold(
         topBar = {
@@ -54,6 +60,7 @@ fun TabManagerScreen(
                             text = "Open Tabs (${tabs.size})",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
+                            color = textColor,
                             modifier = Modifier.padding(start = 8.dp)
                         )
                     }
@@ -78,66 +85,59 @@ fun TabManagerScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp)),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
-                        ) {
-                            tabs.forEachIndexed { index, tab ->
-                                val isActive = tab.id == activeTabId
-                                val topRadius = if (index == 0) 20.dp else 0.dp
-                                val bottomRadius = if (index == tabs.size - 1) 20.dp else 0.dp
-                                Surface(
-                                    shape = RoundedCornerShape(
-                                        topStart = topRadius,
-                                        topEnd = topRadius,
-                                        bottomStart = bottomRadius,
-                                        bottomEnd = bottomRadius
-                                    ),
-                                    color = if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        tabs.forEachIndexed { index, tab ->
+                            val isActive = tab.id == activeTabId
+                            val topRadius = if (index == 0) 24.dp else 0.dp
+                            val bottomRadius = if (index == tabs.size - 1) 24.dp else 0.dp
+                            Surface(
+                                shape = RoundedCornerShape(
+                                    topStart = topRadius,
+                                    topEnd = topRadius,
+                                    bottomStart = bottomRadius,
+                                    bottomEnd = bottomRadius
+                                ),
+                                color = if (isActive) ActiveTabColor else GroupCardColor,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clickable {
+                                        viewModel.switchTab(tab.id)
+                                        onTabSelected()
+                                    }
+                            ) {
+                                Row(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(48.dp)
-                                        .clickable {
-                                            viewModel.switchTab(tab.id)
-                                            onTabSelected()
-                                        }
+                                        .fillMaxSize()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Row(
+                                    Text(
+                                        text = tab.title.ifBlank { "New Tab" },
+                                        fontSize = 16.sp,
+                                        color = textColor,
+                                        maxLines = 1,
                                         modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
+                                            .weight(1f)
+                                            .basicMarquee()
+                                            .padding(end = 8.dp)
+                                    )
+                                    IconButton(
+                                        onClick = { viewModel.closeTab(tab.id) },
+                                        modifier = Modifier.size(32.dp)
                                     ) {
-                                        Text(
-                                            text = tab.title.ifBlank { "New Tab" },
-                                            fontSize = 16.sp,
-                                            maxLines = 1,
-                                            color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .basicMarquee()
-                                                .padding(end = 8.dp)
+                                        Icon(
+                                            Icons.Default.Close,
+                                            contentDescription = "Close Tab",
+                                            modifier = Modifier.size(18.dp),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
-                                        IconButton(
-                                            onClick = { viewModel.closeTab(tab.id) },
-                                            modifier = Modifier.size(32.dp)
-                                        ) {
-                                            Icon(
-                                                Icons.Default.Close,
-                                                contentDescription = "Close Tab",
-                                                modifier = Modifier.size(18.dp),
-                                                tint = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
                                     }
                                 }
                             }

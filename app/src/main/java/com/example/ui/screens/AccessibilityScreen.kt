@@ -12,11 +12,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
+
+private val GroupCardColor = Color(0x40404040)
 
 @Composable
 fun AccessibilityScreen(
@@ -25,6 +29,7 @@ fun AccessibilityScreen(
 ) {
     val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
     val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
+    val textColor = MaterialTheme.colorScheme.onSurface
 
     Scaffold(
         topBar = {
@@ -51,6 +56,7 @@ fun AccessibilityScreen(
                         text = "Accessibility",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
+                        color = textColor,
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
@@ -65,84 +71,79 @@ fun AccessibilityScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(24.dp)),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    Column(
+                    // Option 1: Follow system font size
+                    Surface(
+                        shape = RoundedCornerShape(
+                            topStart = 24.dp,
+                            topEnd = 24.dp,
+                            bottomStart = 0.dp,
+                            bottomEnd = 0.dp
+                        ),
+                        color = GroupCardColor,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(4.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                            .height(48.dp)
+                            .clickable { viewModel.toggleFollowSystemFont(!isFollowSystemFont) }
                     ) {
-                        // Option 1: Follow system font size
-                        Surface(
-                            shape = RoundedCornerShape(
-                                topStart = 20.dp,
-                                topEnd = 20.dp,
-                                bottomStart = 0.dp,
-                                bottomEnd = 0.dp
-                            ),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        Row(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleFollowSystemFont(!isFollowSystemFont) }
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
+                            Text(
+                                text = "Follow system font size",
+                                fontSize = 16.sp,
+                                color = textColor,
+                                maxLines = 1,
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Follow system font size",
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .basicMarquee()
-                                        .padding(end = 8.dp)
-                                )
-                                CompactToggle(checked = isFollowSystemFont)
-                            }
+                                    .weight(1f)
+                                    .basicMarquee()
+                                    .padding(end = 8.dp)
+                            )
+                            CompactToggle(checked = isFollowSystemFont)
                         }
+                    }
 
-                        // Option 2: Follow system DPI & resolution
-                        Surface(
-                            shape = RoundedCornerShape(
-                                topStart = 0.dp,
-                                topEnd = 0.dp,
-                                bottomStart = 20.dp,
-                                bottomEnd = 20.dp
-                            ),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    // Option 2: Follow system DPI & resolution
+                    Surface(
+                        shape = RoundedCornerShape(
+                            topStart = 0.dp,
+                            topEnd = 0.dp,
+                            bottomStart = 24.dp,
+                            bottomEnd = 24.dp
+                        ),
+                        color = GroupCardColor,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp)
+                            .clickable { viewModel.toggleFollowSystemDpi(!isFollowSystemDpi) }
+                    ) {
+                        Row(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleFollowSystemDpi(!isFollowSystemDpi) }
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
+                            Text(
+                                text = "Follow system DPI & resolution",
+                                fontSize = 16.sp,
+                                color = textColor,
+                                maxLines = 1,
                                 modifier = Modifier
-                                    .fillMaxSize()
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = "Follow system DPI & resolution",
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .basicMarquee()
-                                        .padding(end = 8.dp)
-                                )
-                                CompactToggle(checked = isFollowSystemDpi)
-                            }
+                                    .weight(1f)
+                                    .basicMarquee()
+                                    .padding(end = 8.dp)
+                            )
+                            CompactToggle(checked = isFollowSystemDpi)
                         }
                     }
                 }
