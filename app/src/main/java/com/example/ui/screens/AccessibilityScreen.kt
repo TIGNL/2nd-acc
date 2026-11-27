@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -76,7 +75,6 @@ fun AccessibilityScreen(
                 Surface(
                     shape = RoundedCornerShape(24.dp),
                     color = GroupCardColor,
-                    border = BorderStroke(1.dp, dividerColor),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
