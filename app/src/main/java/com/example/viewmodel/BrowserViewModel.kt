@@ -54,6 +54,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         MutableStateFlow(prefs.getBoolean("follow_system_font", false))
     val isFollowSystemFont: StateFlow<Boolean> = _isFollowSystemFont.asStateFlow()
 
+    private val _customFontScale =
+        MutableStateFlow(prefs.getFloat("custom_font_scale", 1.0f))
+    val customFontScale: StateFlow<Float> = _customFontScale.asStateFlow()
+
     private val _isFollowSystemDpi =
         MutableStateFlow(prefs.getBoolean("follow_system_dpi", false))
     val isFollowSystemDpi: StateFlow<Boolean> = _isFollowSystemDpi.asStateFlow()
@@ -152,5 +156,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     fun toggleFollowSystemDpi(enabled: Boolean) {
         _isFollowSystemDpi.value = enabled
         prefs.edit().putBoolean("follow_system_dpi", enabled).apply()
+    }
+
+    fun setCustomFontScale(scale: Float) {
+        _customFontScale.value = scale
+        prefs.edit().putFloat("custom_font_scale", scale).apply()
     }
 }

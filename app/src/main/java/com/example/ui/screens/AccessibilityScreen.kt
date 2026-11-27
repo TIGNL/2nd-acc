@@ -24,6 +24,7 @@ fun AccessibilityScreen(
     onBack: () -> Unit
 ) {
     val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
+    val customFontScale by viewModel.customFontScale.collectAsState()
     val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
 
     Scaffold(
@@ -33,26 +34,35 @@ fun AccessibilityScreen(
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface)
                     .statusBarsPadding()
+                    .padding(16.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 1.dp
                 ) {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.size(48.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", modifier = Modifier.size(24.dp))
+                        }
+                        Text(
+                            text = "Accessibility",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                        )
                     }
-                    Text(
-                        text = "Accessibility",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
                 }
             }
         }
@@ -61,7 +71,7 @@ fun AccessibilityScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
@@ -76,22 +86,38 @@ fun AccessibilityScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleFollowSystemFont(!isFollowSystemFont) }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clickable { viewModel.toggleFollowSystemFont(!isFollowSystemFont) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Follow system font size",
-                                fontSize = 16.sp,
-                                maxLines = 1,
+                            Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .basicMarquee()
-                                    .padding(end = 8.dp)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                Text(
+                                    text = "Follow system font size",
+                                    fontSize = 16.sp,
+                                    maxLines = 1,
+                                    modifier = Modifier
+                                        .basicMarquee()
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .width(2.dp)
+                                    .fillMaxHeight()
+                                    .background(MaterialTheme.colorScheme.surface)
                             )
-                            CompactToggle(checked = isFollowSystemFont)
+                            Box(
+                                modifier = Modifier
+                                    .width(64.dp)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CompactToggle(checked = isFollowSystemFont)
+                            }
                         }
 
                         // Clean gap divider cutting edge-to-edge
@@ -102,26 +128,74 @@ fun AccessibilityScreen(
                                 .background(MaterialTheme.colorScheme.surface)
                         )
 
-                        // Option 2: Follow system DPI & resolution
+                        // Option 2: Custom Font Scale Slider (active when not following system font)
+                        if (!isFollowSystemFont) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text("Text Size Scale", fontSize = 16.sp)
+                                    Text("${(customFontScale * 100).toInt()}%", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+                                }
+                                Slider(
+                                    value = customFontScale,
+                                    onValueChange = { viewModel.setCustomFontScale(it) },
+                                    valueRange = 0.5f..2.0f,
+                                    steps = 15
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(2.dp)
+                                    .background(MaterialTheme.colorScheme.surface)
+                            )
+                        }
+
+                        // Option 3: Follow system DPI & resolution
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleFollowSystemDpi(!isFollowSystemDpi) }
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clickable { viewModel.toggleFollowSystemDpi(!isFollowSystemDpi) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "Follow system DPI & resolution",
-                                fontSize = 16.sp,
-                                maxLines = 1,
+                            Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .basicMarquee()
-                                    .padding(end = 8.dp)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                Text(
+                                    text = "Follow system DPI & resolution",
+                                    fontSize = 16.sp,
+                                    maxLines = 1,
+                                    modifier = Modifier
+                                        .basicMarquee()
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .width(2.dp)
+                                    .fillMaxHeight()
+                                    .background(MaterialTheme.colorScheme.surface)
                             )
-                            CompactToggle(checked = isFollowSystemDpi)
+                            Box(
+                                modifier = Modifier
+                                    .width(64.dp)
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CompactToggle(checked = isFollowSystemDpi)
+                            }
                         }
                     }
                 }

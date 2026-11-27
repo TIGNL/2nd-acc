@@ -36,26 +36,35 @@ fun SettingsScreen(
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface)
                     .statusBarsPadding()
+                    .padding(16.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 1.dp
                 ) {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.size(48.dp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 48.dp)
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", modifier = Modifier.size(24.dp))
+                        }
+                        Text(
+                            text = "Settings",
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            modifier = Modifier
+                                .padding(start = 8.dp)
+                        )
                     }
-                    Text(
-                        text = "Settings",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
                 }
             }
         }
@@ -64,7 +73,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             // Group 1: Web Engine & Behavior
@@ -74,7 +83,8 @@ fun SettingsScreen(
                         text = "Web Engine & Behavior",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier
+                            .padding(start = 8.dp)
                     )
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -83,25 +93,42 @@ fun SettingsScreen(
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
+                            // Item 1: JavaScript
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) }
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "JavaScript Enabled",
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
+                                Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .basicMarquee()
-                                        .padding(end = 8.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Text(
+                                        text = "JavaScript Enabled",
+                                        fontSize = 16.sp,
+                                        maxLines = 1,
+                                        modifier = Modifier
+                                            .basicMarquee()
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .width(2.dp)
+                                        .fillMaxHeight()
+                                        .background(MaterialTheme.colorScheme.surface)
                                 )
-                                CompactToggle(checked = isJavaScriptEnabled)
+                                Box(
+                                    modifier = Modifier
+                                        .width(64.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CompactToggle(checked = isJavaScriptEnabled)
+                                }
                             }
 
                             // Clean gap divider cutting edge-to-edge
@@ -112,25 +139,42 @@ fun SettingsScreen(
                                     .background(MaterialTheme.colorScheme.surface)
                             )
 
+                            // Item 2: Desktop Mode
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleDesktopMode(!isDesktopMode) }
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clickable { viewModel.toggleDesktopMode(!isDesktopMode) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "Desktop Site Mode",
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
+                                Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .basicMarquee()
-                                        .padding(end = 8.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Text(
+                                        text = "Desktop Site Mode",
+                                        fontSize = 16.sp,
+                                        maxLines = 1,
+                                        modifier = Modifier
+                                            .basicMarquee()
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .width(2.dp)
+                                        .fillMaxHeight()
+                                        .background(MaterialTheme.colorScheme.surface)
                                 )
-                                CompactToggle(checked = isDesktopMode)
+                                Box(
+                                    modifier = Modifier
+                                        .width(64.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CompactToggle(checked = isDesktopMode)
+                                }
                             }
                         }
                     }
@@ -144,7 +188,8 @@ fun SettingsScreen(
                         text = "Appearance & System",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier
+                            .padding(start = 8.dp)
                     )
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -153,25 +198,42 @@ fun SettingsScreen(
                         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
+                            // Item 3: Dark Theme
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleDarkMode(!isDarkMode) }
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clickable { viewModel.toggleDarkMode(!isDarkMode) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "Dark Theme",
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
+                                Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .basicMarquee()
-                                        .padding(end = 8.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Text(
+                                        text = "Dark Theme",
+                                        fontSize = 16.sp,
+                                        maxLines = 1,
+                                        modifier = Modifier
+                                            .basicMarquee()
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .width(2.dp)
+                                        .fillMaxHeight()
+                                        .background(MaterialTheme.colorScheme.surface)
                                 )
-                                CompactToggle(checked = isDarkMode)
+                                Box(
+                                    modifier = Modifier
+                                        .width(64.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CompactToggle(checked = isDarkMode)
+                                }
                             }
 
                             // Clean gap divider cutting edge-to-edge
@@ -182,31 +244,48 @@ fun SettingsScreen(
                                     .background(MaterialTheme.colorScheme.surface)
                             )
 
-                            // Accessibility Navigation
+                            // Item 4: Accessibility Navigation
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { onOpenAccessibility() }
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clickable { onOpenAccessibility() },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "Accessibility",
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
+                                Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .basicMarquee()
-                                        .padding(end = 8.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    Text(
+                                        text = "Accessibility",
+                                        fontSize = 16.sp,
+                                        maxLines = 1,
+                                        modifier = Modifier
+                                            .basicMarquee()
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .width(2.dp)
+                                        .fillMaxHeight()
+                                        .background(MaterialTheme.colorScheme.surface)
                                 )
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowForward,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .width(64.dp)
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.ArrowForward,
+                                        contentDescription = null,
+                                        modifier = Modifier
+                                            .size(20.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     }
@@ -220,7 +299,8 @@ fun SettingsScreen(
                         text = "Privacy & Data",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 8.dp)
+                        modifier = Modifier
+                            .padding(start = 8.dp)
                     )
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -232,7 +312,7 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .defaultMinSize(minHeight = 48.dp)
                                     .clickable { viewModel.clearHistory() }
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically

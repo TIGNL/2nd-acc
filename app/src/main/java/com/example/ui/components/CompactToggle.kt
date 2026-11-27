@@ -21,7 +21,7 @@ fun CompactToggle(
     modifier: Modifier = Modifier
 ) {
     val thumbOffset by animateDpAsState(
-        targetValue = if (checked) 28.dp else 4.dp,
+        targetValue = if (checked) 16.dp else 2.dp,
         label = "thumbOffset"
     )
     val trackColor = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest
@@ -29,15 +29,15 @@ fun CompactToggle(
 
     Box(
         modifier = modifier
-            .size(width = 48.dp, height = 24.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .size(width = 32.dp, height = 20.dp)
+            .clip(RoundedCornerShape(10.dp))
             .background(trackColor),
         contentAlignment = Alignment.CenterStart
     ) {
         Box(
             modifier = Modifier
                 .offset(x = thumbOffset)
-                .size(16.dp)
+                .size(14.dp)
                 .clip(CircleShape)
                 .background(thumbColor)
         )

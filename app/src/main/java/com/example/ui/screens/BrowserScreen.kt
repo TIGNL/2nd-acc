@@ -32,7 +32,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.ui.components.FixedViewportLayout
 import com.example.viewmodel.BrowserViewModel
 
-/** CSS viewport width web pages are locked to when "Follow system DPI" is off. */
 private const val BASE_CSS_WIDTH = 360f
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,124 +74,140 @@ fun BrowserScreen(
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.surface)
                     .statusBarsPadding()
+                    .padding(16.dp)
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 1.dp
                 ) {
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    Row(
                         modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
+                            .fillMaxWidth()
+                            .height(64.dp)
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.surface,
                             modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp),
-                            contentAlignment = Alignment.CenterStart
+                                .weight(1f)
+                                .height(48.dp)
                         ) {
-                            if (urlInput.isEmpty()) {
-                                Text(
-                                    text = "Search or type web address",
-                                    fontSize = 16.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                if (urlInput.isEmpty()) {
+                                    Text(
+                                        text = "Search or type web address",
+                                        fontSize = 16.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.heightIn(max = 32.dp)
+                                    )
+                                }
+                                BasicTextField(
+                                    value = urlInput,
+                                    onValueChange = {
+                                        urlInput = it
+                                        isEditingUrl = true
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    singleLine = true,
+                                    maxLines = 1,
+                                    textStyle = TextStyle(
+                                        fontSize = 16.sp,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    ),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                                    keyboardActions = KeyboardActions(
+                                        onGo = {
+                                            isEditingUrl = false
+                                            keyboardController?.hide()
+                                            val formattedUrl = if (urlInput.startsWith("http://") || urlInput.startsWith("https://")) {
+                                                urlInput
+                                            } else if (urlInput.contains(".") && !urlInput.contains(" ")) {
+                                                "https://$urlInput"
+                                            } else {
+                                                "https://www.google.com/search?q=${Uri.encode(urlInput)}"
+                                            }
+                                            activeTab?.let { tab ->
+                                                viewModel.updateTabUrl(tab.id, formattedUrl)
+                                                tab.webView?.loadUrl(formattedUrl)
+                                            }
+                                        }
+                                    )
                                 )
                             }
-                            BasicTextField(
-                                value = urlInput,
-                                onValueChange = {
-                                    urlInput = it
-                                    isEditingUrl = true
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth(),
-                                singleLine = true,
-                                maxLines = 1,
-                                textStyle = TextStyle(
-                                    fontSize = 16.sp,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                ),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                                keyboardActions = KeyboardActions(
-                                    onGo = {
-                                        isEditingUrl = false
-                                        keyboardController?.hide()
-                                        val formattedUrl = if (urlInput.startsWith("http://") || urlInput.startsWith("https://")) {
-                                            urlInput
-                                        } else if (urlInput.contains(".") && !urlInput.contains(" ")) {
-                                            "https://$urlInput"
-                                        } else {
-                                            "https://www.google.com/search?q=${Uri.encode(urlInput)}"
-                                        }
-                                        activeTab?.let { tab ->
-                                            viewModel.updateTabUrl(tab.id, formattedUrl)
-                                            tab.webView?.loadUrl(formattedUrl)
-                                        }
-                                    }
-                                )
-                            )
                         }
-                    }
 
-                    Box {
-                        IconButton(
-                            onClick = { showMenu = true },
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Icon(Icons.Default.MoreVert, contentDescription = "Menu")
-                        }
-                        DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
-                            DropdownMenuItem(
-                                text = { Text("New Tab", fontSize = 16.sp) },
-                                onClick = {
-                                    showMenu = false
-                                    viewModel.createNewTab()
-                                },
-                                leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Bookmarks", fontSize = 16.sp) },
-                                onClick = {
-                                    showMenu = false
-                                    onOpenBookmarks()
-                                },
-                                leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null) }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("History", fontSize = 16.sp) },
-                                onClick = {
-                                    showMenu = false
-                                    onOpenHistory()
-                                },
-                                leadingIcon = { Icon(Icons.Default.History, contentDescription = null) }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Reader Mode", fontSize = 16.sp) },
-                                onClick = {
-                                    showMenu = false
-                                    onOpenReaderMode()
-                                },
-                                leadingIcon = { Icon(Icons.Default.Article, contentDescription = null) }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Settings", fontSize = 16.sp) },
-                                onClick = {
-                                    showMenu = false
-                                    onOpenSettings()
-                                },
-                                leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) }
-                            )
+                        Box {
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                modifier = Modifier.size(48.dp)
+                            ) {
+                                IconButton(
+                                    onClick = { showMenu = true },
+                                    modifier = Modifier.fillMaxSize()
+                                ) {
+                                    Icon(Icons.Default.MoreVert, contentDescription = "Menu", modifier = Modifier.size(24.dp))
+                                }
+                            }
+                            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("New Tab", fontSize = 16.sp) },
+                                    onClick = {
+                                        showMenu = false
+                                        viewModel.createNewTab()
+                                    },
+                                    leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Bookmarks", fontSize = 16.sp) },
+                                    onClick = {
+                                        showMenu = false
+                                        onOpenBookmarks()
+                                    },
+                                    leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null) }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("History", fontSize = 16.sp) },
+                                    onClick = {
+                                        showMenu = false
+                                        onOpenHistory()
+                                    },
+                                    leadingIcon = { Icon(Icons.Default.History, contentDescription = null) }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Reader Mode", fontSize = 16.sp) },
+                                    onClick = {
+                                        showMenu = false
+                                        onOpenReaderMode()
+                                    },
+                                    leadingIcon = { Icon(Icons.Default.Article, contentDescription = null) }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Settings", fontSize = 16.sp) },
+                                    onClick = {
+                                        showMenu = false
+                                        onOpenSettings()
+                                    },
+                                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) }
+                                )
+                            }
                         }
                     }
                 }
 
                 if (activeTab?.isLoading == true) {
+                    Spacer(modifier = Modifier.height(4.dp))
                     LinearProgressIndicator(
                         progress = { (activeTab?.progress ?: 0) / 100f },
                         modifier = Modifier
@@ -212,57 +227,98 @@ fun BrowserScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .height(48.dp)
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                        .height(64.dp)
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(
-                        onClick = { activeTab?.webView?.goBack() },
-                        enabled = activeTab?.canGoBack == true,
-                        modifier = Modifier.size(48.dp)
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
                     ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-
-                    IconButton(
-                        onClick = { activeTab?.webView?.goForward() },
-                        enabled = activeTab?.canGoForward == true,
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Forward")
-                    }
-
-                    IconButton(
-                        onClick = {
-                            activeTab?.let { tab ->
-                                tab.webView?.reload() ?: tab.webView?.loadUrl(tab.url)
-                            }
-                        }
-                    ) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Reload")
-                    }
-
-                    IconButton(
-                        onClick = onOpenTabs,
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        BadgedBox(
-                            badge = {
-                                Badge { Text("${tabs.size}", fontSize = 12.sp) }
-                            }
+                        IconButton(
+                            onClick = { activeTab?.webView?.goBack() },
+                            enabled = activeTab?.canGoBack == true,
+                            modifier = Modifier.fillMaxSize()
                         ) {
-                            Icon(Icons.Default.Tab, contentDescription = "Tabs")
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", modifier = Modifier.size(24.dp))
                         }
                     }
 
-                    IconButton(
-                        onClick = {
-                            viewModel.createNewTab("https://www.google.com")
-                        },
-                        modifier = Modifier.size(48.dp)
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
                     ) {
-                        Icon(Icons.Default.Home, contentDescription = "Home")
+                        IconButton(
+                            onClick = { activeTab?.webView?.goForward() },
+                            enabled = activeTab?.canGoForward == true,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Forward", modifier = Modifier.size(24.dp))
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                    ) {
+                        IconButton(
+                            onClick = {
+                                activeTab?.let { tab ->
+                                    tab.webView?.reload() ?: tab.webView?.loadUrl(tab.url)
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Reload", modifier = Modifier.size(24.dp))
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                    ) {
+                        IconButton(
+                            onClick = onOpenTabs,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            BadgedBox(
+                                badge = {
+                                    Badge { Text("${tabs.size}", fontSize = 12.sp) }
+                                }
+                            ) {
+                                Icon(Icons.Default.Tab, contentDescription = "Tabs", modifier = Modifier.size(24.dp))
+                            }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                    ) {
+                        IconButton(
+                            onClick = {
+                                viewModel.createNewTab("https://www.google.com")
+                            },
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            Icon(Icons.Default.Home, contentDescription = "Home", modifier = Modifier.size(24.dp))
+                        }
                     }
                 }
             }
@@ -274,110 +330,110 @@ fun BrowserScreen(
                 .padding(paddingValues)
         ) {
             activeTab?.let { tab ->
-                AndroidView(
-                    factory = { context ->
-                        val container = FixedViewportLayout(context).apply {
-                            lockedCssWidth = if (isFollowSystemDpi) null else BASE_CSS_WIDTH
-                        }
-                        val webView = WebView(context).apply {
-                            layoutParams = ViewGroup.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                ViewGroup.LayoutParams.MATCH_PARENT
-                            )
-                            settings.javaScriptEnabled = isJavaScriptEnabled
-                            settings.domStorageEnabled = true
-                            settings.loadWithOverviewMode = true
-                            settings.useWideViewPort = true
-                            settings.builtInZoomControls = true
-                            settings.displayZoomControls = false
+                key(isFollowSystemDpi, isFollowSystemFont) {
+                    AndroidView(
+                        factory = { context ->
+                            val container = FixedViewportLayout(context).apply {
+                                lockedCssWidth = if (isFollowSystemDpi) null else BASE_CSS_WIDTH
+                            }
+                            val webView = WebView(context).apply {
+                                layoutParams = ViewGroup.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT
+                                )
+                                settings.javaScriptEnabled = isJavaScriptEnabled
+                                settings.domStorageEnabled = true
+                                settings.loadWithOverviewMode = true
+                                settings.useWideViewPort = true
+                                settings.builtInZoomControls = true
+                                settings.displayZoomControls = false
 
-                            // Protection Shield: Font Scale
-                            settings.textZoom = if (isFollowSystemFont) {
-                                (context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
+                                settings.textZoom = if (isFollowSystemFont) {
+                                    (context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
+                                } else {
+                                    100
+                                }
+
+                                if (isDesktopMode) {
+                                    settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                                }
+
+                                webViewClient = object : WebViewClient() {
+                                    override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
+                                        super.onPageStarted(view, url, favicon)
+                                        url?.let {
+                                            viewModel.updateTabUrl(tab.id, it)
+                                            urlInput = it
+                                        }
+                                        viewModel.updateTabNavState(tab.id, canGoBack(), canGoForward())
+                                    }
+
+                                    override fun onPageFinished(view: WebView?, url: String?) {
+                                        super.onPageFinished(view, url)
+                                        url?.let {
+                                            viewModel.updateTabUrl(tab.id, it)
+                                            viewModel.addHistory(it, view?.title ?: it)
+                                        }
+                                        view?.title?.let { viewModel.updateTabTitle(tab.id, it) }
+                                        viewModel.updateTabNavState(tab.id, canGoBack(), canGoForward())
+                                    }
+
+                                    override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                                        request?.url?.toString()?.let { url ->
+                                            view?.loadUrl(url)
+                                            return true
+                                        }
+                                        return false
+                                    }
+                                }
+
+                                webChromeClient = object : WebChromeClient() {
+                                    override fun onProgressChanged(view: WebView?, newProgress: Int) {
+                                        super.onProgressChanged(view, newProgress)
+                                        viewModel.updateTabProgress(tab.id, newProgress)
+                                    }
+
+                                    override fun onReceivedTitle(view: WebView?, title: String?) {
+                                        super.onReceivedTitle(view, title)
+                                        title?.let {
+                                            viewModel.updateTabTitle(tab.id, it)
+                                            viewModel.addHistory(view?.url ?: "", it)
+                                        }
+                                    }
+                                }
+
+                                loadUrl(tab.url)
+                                tab.webView = this
+                            }
+                            container.addView(webView)
+                            container
+                        },
+                        modifier = Modifier.fillMaxSize()
+                    ) { container ->
+                        container.lockedCssWidth = if (isFollowSystemDpi) null else BASE_CSS_WIDTH
+                        container.webView?.let { view ->
+                            if (view.url != tab.url && !tab.url.isNullOrEmpty()) {
+                                view.loadUrl(tab.url)
+                            }
+                            view.settings.javaScriptEnabled = isJavaScriptEnabled
+                            if (isDesktopMode) {
+                                view.settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                            } else {
+                                view.settings.userAgentString = null
+                            }
+
+                            val currentTargetZoom = if (isFollowSystemFont) {
+                                (view.context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
                             } else {
                                 100
                             }
-
-                            if (isDesktopMode) {
-                                settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                            if (view.settings.textZoom != currentTargetZoom) {
+                                view.settings.textZoom = currentTargetZoom
                             }
-
-                            webViewClient = object : WebViewClient() {
-                                override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
-                                    super.onPageStarted(view, url, favicon)
-                                    url?.let {
-                                        viewModel.updateTabUrl(tab.id, it)
-                                        urlInput = it
-                                    }
-                                    viewModel.updateTabNavState(tab.id, canGoBack(), canGoForward())
-                                }
-
-                                override fun onPageFinished(view: WebView?, url: String?) {
-                                    super.onPageFinished(view, url)
-                                    url?.let {
-                                        viewModel.updateTabUrl(tab.id, it)
-                                        viewModel.addHistory(it, view?.title ?: it)
-                                    }
-                                    view?.title?.let { viewModel.updateTabTitle(tab.id, it) }
-                                    viewModel.updateTabNavState(tab.id, canGoBack(), canGoForward())
-                                }
-
-                                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                                    request?.url?.toString()?.let { url ->
-                                        view?.loadUrl(url)
-                                        return true
-                                    }
-                                    return false
-                                }
-                            }
-
-                            webChromeClient = object : WebChromeClient() {
-                                override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                                    super.onProgressChanged(view, newProgress)
-                                    viewModel.updateTabProgress(tab.id, newProgress)
-                                }
-
-                                override fun onReceivedTitle(view: WebView?, title: String?) {
-                                    super.onReceivedTitle(view, title)
-                                    title?.let {
-                                        viewModel.updateTabTitle(tab.id, it)
-                                        viewModel.addHistory(view?.url ?: "", it)
-                                    }
-                                }
-                            }
-
-                            loadUrl(tab.url)
-                            tab.webView = this
-                        }
-                        container.addView(webView)
-                        container
-                    },
-                    modifier = Modifier.fillMaxSize()
-                ) { container ->
-                    container.lockedCssWidth = if (isFollowSystemDpi) null else BASE_CSS_WIDTH
-                    container.webView?.let { view ->
-                        if (view.url != tab.url && !tab.url.isNullOrEmpty()) {
-                            view.loadUrl(tab.url)
-                        }
-                        view.settings.javaScriptEnabled = isJavaScriptEnabled
-                        if (isDesktopMode) {
-                            view.settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-                        } else {
-                            view.settings.userAgentString = null
-                        }
-
-                        // Dynamic Accessibility Updates
-                        val currentTargetZoom = if (isFollowSystemFont) {
-                            (view.context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
-                        } else {
-                            100
-                        }
-                        if (view.settings.textZoom != currentTargetZoom) {
-                            view.settings.textZoom = currentTargetZoom
                         }
                     }
                 }
+            }
         }
     }
-}
 }
