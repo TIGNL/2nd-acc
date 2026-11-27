@@ -1,6 +1,7 @@
 package com.example.viewmodel
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.BrowserDatabase
@@ -13,6 +14,8 @@ import kotlinx.coroutines.launch
 
 class BrowserViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: BrowserRepository
+    private val prefs =
+        application.getSharedPreferences("itn_browser_prefs", Context.MODE_PRIVATE)
 
     init {
         val db = BrowserDatabase.getDatabase(application)
@@ -47,10 +50,12 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
 
     // Accessibility & System Scaling Toggles
-    private val _isFollowSystemFont = MutableStateFlow(false)
+    private val _isFollowSystemFont =
+        MutableStateFlow(prefs.getBoolean("follow_system_font", false))
     val isFollowSystemFont: StateFlow<Boolean> = _isFollowSystemFont.asStateFlow()
 
-    private val _isFollowSystemDpi = MutableStateFlow(false)
+    private val _isFollowSystemDpi =
+        MutableStateFlow(prefs.getBoolean("follow_system_dpi", false))
     val isFollowSystemDpi: StateFlow<Boolean> = _isFollowSystemDpi.asStateFlow()
 
     fun createNewTab(initialUrl: String = "https://www.google.com") {
@@ -141,9 +146,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun toggleFollowSystemFont(enabled: Boolean) {
         _isFollowSystemFont.value = enabled
+        prefs.edit().putBoolean("follow_system_font", enabled).apply()
     }
 
     fun toggleFollowSystemDpi(enabled: Boolean) {
         _isFollowSystemDpi.value = enabled
+        prefs.edit().putBoolean("follow_system_dpi", enabled).apply()
     }
 }

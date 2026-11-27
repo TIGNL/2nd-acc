@@ -1,5 +1,7 @@
 package com.example
 
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -17,6 +20,32 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.viewmodel.BrowserViewModel
 
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        val prefs = newBase.getSharedPreferences("itn_browser_prefs", Context.MODE_PRIVATE)
+        val followSystemDpi = prefs.getBoolean("follow_system_dpi", false)
+
+        if (followSystemDpi) {
+            super.attachBaseContext(newBase)
+            return
+        }
+
+        // Lock the Activity resources (and therefore WebView/Chromium) to a fixed
+        // 360dp layout width. System DPI / resolution changes no longer affect pages.
+        val metrics = newBase.resources.displayMetrics
+        if (metrics.widthPixels <= 0) {
+            super.attachBaseContext(newBase)
+            return
+        }
+        val targetDensity = metrics.widthPixels / 360f
+        val config = Configuration(newBase.resources.configuration).apply {
+            densityDpi = (targetDensity * 160f).toInt().coerceAtLeast(1)
+            screenWidthDp = 360
+            screenHeightDp = (metrics.heightPixels / targetDensity).toInt().coerceAtLeast(1)
+            smallestScreenWidthDp = minOf(screenWidthDp, screenHeightDp)
+        }
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -45,7 +74,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        var currentScreen by remember { mutableStateOf("browser") }
+                        var currentScreen by rememberSaveable { mutableStateOf("browser") }
 
                         when (currentScreen) {
                             "browser" -> BrowserScreen(
