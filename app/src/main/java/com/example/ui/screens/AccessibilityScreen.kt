@@ -12,7 +12,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -26,7 +25,6 @@ fun AccessibilityScreen(
 ) {
     val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
     val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
-    val activity = LocalContext.current as? android.app.Activity
 
     Scaffold(
         topBar = {
@@ -109,11 +107,7 @@ fun AccessibilityScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp)
-                                .clickable {
-                                    viewModel.toggleFollowSystemDpi(!isFollowSystemDpi)
-                                    // Re-apply the Activity density override immediately.
-                                    activity?.recreate()
-                                }
+                                .clickable { viewModel.toggleFollowSystemDpi(!isFollowSystemDpi) }
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically

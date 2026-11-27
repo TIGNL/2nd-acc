@@ -29,30 +29,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.example.ui.components.FixedViewportLayout
 import com.example.viewmodel.BrowserViewModel
 
-/**
- * Builds a WebView context with a fixed density so page layout ignores system DPI changes.
- * Toggling the Accessibility options recreates the WebView with this context.
- */
-private fun createWebViewContext(
-    context: android.content.Context,
-    followSystemDpi: Boolean,
-    followSystemFont: Boolean
-): android.content.Context {
-    val config = android.content.res.Configuration(context.resources.configuration)
-
-    if (!followSystemDpi) {
-        val widthPx = context.resources.displayMetrics.widthPixels.toFloat()
-        config.densityDpi = (widthPx / 360f * 160f).toInt().coerceAtLeast(1)
-    }
-
-    if (!followSystemFont) {
-        config.fontScale = 1f
-    }
-
-    return context.createConfigurationContext(config)
-}
+/** CSS viewport width web pages are locked to when "Follow system DPI" is off. */
+private const val BASE_CSS_WIDTH = 360f
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -293,16 +274,12 @@ fun BrowserScreen(
                 .padding(paddingValues)
         ) {
             activeTab?.let { tab ->
-                key(isFollowSystemDpi, isFollowSystemFont) {
-                    AndroidView(
-                        factory = { context ->
-                        val webViewContext = createWebViewContext(
-                            context = context,
-                            followSystemDpi = isFollowSystemDpi,
-                            followSystemFont = isFollowSystemFont
-                        )
-
-                        WebView(webViewContext).apply {
+                AndroidView(
+                    factory = { context ->
+                        val container = FixedViewportLayout(context).apply {
+                            lockedCssWidth = if (isFollowSystemDpi) null else BASE_CSS_WIDTH
+                        }
+                        val webView = WebView(context).apply {
                             layoutParams = ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -372,30 +349,34 @@ fun BrowserScreen(
                             loadUrl(tab.url)
                             tab.webView = this
                         }
+                        container.addView(webView)
+                        container
                     },
                     modifier = Modifier.fillMaxSize()
-                ) { view ->
-                    if (view.url != tab.url && !tab.url.isNullOrEmpty()) {
-                        view.loadUrl(tab.url)
-                    }
-                    view.settings.javaScriptEnabled = isJavaScriptEnabled
-                    if (isDesktopMode) {
-                        view.settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-                    } else {
-                        view.settings.userAgentString = null
-                    }
+                ) { container ->
+                    container.lockedCssWidth = if (isFollowSystemDpi) null else BASE_CSS_WIDTH
+                    container.webView?.let { view ->
+                        if (view.url != tab.url && !tab.url.isNullOrEmpty()) {
+                            view.loadUrl(tab.url)
+                        }
+                        view.settings.javaScriptEnabled = isJavaScriptEnabled
+                        if (isDesktopMode) {
+                            view.settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                        } else {
+                            view.settings.userAgentString = null
+                        }
 
-                    // Dynamic Accessibility Updates
-                    val currentTargetZoom = if (isFollowSystemFont) {
-                        (view.context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
-                    } else {
-                        100
-                    }
-                    if (view.settings.textZoom != currentTargetZoom) {
-                        view.settings.textZoom = currentTargetZoom
+                        // Dynamic Accessibility Updates
+                        val currentTargetZoom = if (isFollowSystemFont) {
+                            (view.context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
+                        } else {
+                            100
+                        }
+                        if (view.settings.textZoom != currentTargetZoom) {
+                            view.settings.textZoom = currentTargetZoom
+                        }
                     }
                 }
-            }
         }
     }
 }
