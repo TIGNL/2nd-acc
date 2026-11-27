@@ -12,14 +12,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
-
-private val GroupCardColor = Color(0x40404040)
 
 @Composable
 fun AccessibilityScreen(
@@ -28,9 +25,6 @@ fun AccessibilityScreen(
 ) {
     val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
     val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
-    val isDarkMode by viewModel.isDarkMode.collectAsState()
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.2f)
 
     Scaffold(
         topBar = {
@@ -57,7 +51,6 @@ fun AccessibilityScreen(
                         text = "Accessibility",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
-                        color = textColor,
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
@@ -72,10 +65,11 @@ fun AccessibilityScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Surface(
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
-                    color = GroupCardColor,
-                    modifier = Modifier.fillMaxWidth()
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         // Option 1: Follow system font size
@@ -91,7 +85,6 @@ fun AccessibilityScreen(
                             Text(
                                 text = "Follow system font size",
                                 fontSize = 16.sp,
-                                color = textColor,
                                 maxLines = 1,
                                 modifier = Modifier
                                     .weight(1f)
@@ -101,10 +94,12 @@ fun AccessibilityScreen(
                             CompactToggle(checked = isFollowSystemFont)
                         }
 
-                        HorizontalDivider(
-                            modifier = Modifier.fillMaxWidth(),
-                            thickness = 1.dp,
-                            color = dividerColor
+                        // Clean gap divider cutting edge-to-edge
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(2.dp)
+                                .background(MaterialTheme.colorScheme.surface)
                         )
 
                         // Option 2: Follow system DPI & resolution
@@ -120,7 +115,6 @@ fun AccessibilityScreen(
                             Text(
                                 text = "Follow system DPI & resolution",
                                 fontSize = 16.sp,
-                                color = textColor,
                                 maxLines = 1,
                                 modifier = Modifier
                                     .weight(1f)

@@ -22,9 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -32,8 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.viewmodel.BrowserViewModel
-
-private val AddressBarColor = Color(0x40404040)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,9 +47,6 @@ fun BrowserScreen(
     val isDesktopMode by viewModel.isDesktopMode.collectAsState()
     val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
     val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
-    val textColor = MaterialTheme.colorScheme.onSurface
-
-    val systemFontScale = LocalDensity.current.fontScale
 
     var urlInput by remember { mutableStateOf(activeTab?.url ?: "") }
     var isEditingUrl by remember { mutableStateOf(false) }
@@ -88,7 +81,7 @@ fun BrowserScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(24.dp),
-                        color = AddressBarColor,
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier
                             .weight(1f)
                             .height(48.dp)
@@ -112,12 +105,13 @@ fun BrowserScreen(
                                     urlInput = it
                                     isEditingUrl = true
                                 },
-                                modifier = Modifier.fillMaxWidth(),
+                                modifier = Modifier
+                                    .fillMaxWidth(),
                                 singleLine = true,
                                 maxLines = 1,
                                 textStyle = TextStyle(
                                     fontSize = 16.sp,
-                                    color = textColor
+                                    color = MaterialTheme.colorScheme.onSurface
                                 ),
                                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
@@ -290,8 +284,21 @@ fun BrowserScreen(
                             settings.builtInZoomControls = true
                             settings.displayZoomControls = false
 
-                            // Protected Web text zoom linked to accessibility toggle
-                            settings.textZoom = if (isFollowSystemFont) (systemFontScale * 100).toInt() else 100
+                            // Protection Shield: Font Scale & DPI / Resolution
+                            settings.textZoom = if (isFollowSystemFont) {
+                                (context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
+                            } else {
+                                100
+                            }
+
+                            if (!isFollowSystemDpi) {
+                                val systemDensity = context.resources.displayMetrics.density
+                                val normalizedDensity = context.resources.displayMetrics.widthPixels / 360f
+                                val targetScale = ((normalizedDensity / systemDensity) * 100).toInt().coerceIn(50, 300)
+                                setInitialScale(targetScale)
+                            } else {
+                                setInitialScale(0)
+                            }
 
                             if (isDesktopMode) {
                                 settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -351,12 +358,29 @@ fun BrowserScreen(
                         view.loadUrl(tab.url)
                     }
                     view.settings.javaScriptEnabled = isJavaScriptEnabled
-                    view.settings.textZoom = if (isFollowSystemFont) (systemFontScale * 100).toInt() else 100
-
                     if (isDesktopMode) {
                         view.settings.userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
                     } else {
                         view.settings.userAgentString = null
+                    }
+
+                    // Dynamic Accessibility Updates
+                    val currentTargetZoom = if (isFollowSystemFont) {
+                        (view.context.resources.configuration.fontScale * 100).toInt().coerceIn(50, 200)
+                    } else {
+                        100
+                    }
+                    if (view.settings.textZoom != currentTargetZoom) {
+                        view.settings.textZoom = currentTargetZoom
+                    }
+
+                    if (!isFollowSystemDpi) {
+                        val systemDensity = view.context.resources.displayMetrics.density
+                        val normalizedDensity = view.context.resources.displayMetrics.widthPixels / 360f
+                        val targetScale = ((normalizedDensity / systemDensity) * 100).toInt().coerceIn(50, 300)
+                        view.setInitialScale(targetScale)
+                    } else {
+                        view.setInitialScale(0)
                     }
                 }
             }

@@ -13,13 +13,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.viewmodel.BrowserViewModel
-
-private val GroupCardColor = Color(0x40404040)
 
 @Composable
 fun HistoryScreen(
@@ -28,9 +25,6 @@ fun HistoryScreen(
     onUrlSelected: (String) -> Unit
 ) {
     val history by viewModel.history.collectAsState()
-    val isDarkMode by viewModel.isDarkMode.collectAsState()
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.2f)
 
     Scaffold(
         topBar = {
@@ -59,7 +53,6 @@ fun HistoryScreen(
                             text = "History (${history.size})",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
-                            color = textColor,
                             modifier = Modifier.padding(start = 8.dp)
                         )
                     }
@@ -91,10 +84,11 @@ fun HistoryScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     item {
-                        Surface(
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(24.dp),
-                            color = GroupCardColor,
-                            modifier = Modifier.fillMaxWidth()
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                         ) {
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 history.forEachIndexed { index, hist ->
@@ -110,7 +104,6 @@ fun HistoryScreen(
                                         Text(
                                             text = hist.title.ifBlank { hist.url },
                                             fontSize = 16.sp,
-                                            color = textColor,
                                             maxLines = 1,
                                             modifier = Modifier
                                                 .weight(1f)
@@ -121,19 +114,15 @@ fun HistoryScreen(
                                             onClick = { viewModel.deleteHistory(hist.id) },
                                             modifier = Modifier.size(32.dp)
                                         ) {
-                                            Icon(
-                                                Icons.Default.Delete,
-                                                contentDescription = "Delete item",
-                                                modifier = Modifier.size(18.dp),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                            Icon(Icons.Default.Delete, contentDescription = "Delete item", modifier = Modifier.size(18.dp))
                                         }
                                     }
                                     if (index < history.size - 1) {
-                                        HorizontalDivider(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            thickness = 1.dp,
-                                            color = dividerColor
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(2.dp)
+                                                .background(MaterialTheme.colorScheme.surface)
                                         )
                                     }
                                 }

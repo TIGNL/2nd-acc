@@ -13,15 +13,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
-
-private val GroupCardColor = Color(0x40404040)
 
 @Composable
 fun SettingsScreen(
@@ -32,8 +28,6 @@ fun SettingsScreen(
     val isJavaScriptEnabled by viewModel.isJavaScriptEnabled.collectAsState()
     val isDesktopMode by viewModel.isDesktopMode.collectAsState()
     val isDarkMode by viewModel.isDarkMode.collectAsState()
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.2f)
 
     Scaffold(
         topBar = {
@@ -60,7 +54,6 @@ fun SettingsScreen(
                         text = "Settings",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
-                        color = textColor,
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
@@ -83,10 +76,11 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 8.dp)
                     )
-                    Surface(
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
-                        color = GroupCardColor,
-                        modifier = Modifier.fillMaxWidth()
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
@@ -101,7 +95,6 @@ fun SettingsScreen(
                                 Text(
                                     text = "JavaScript Enabled",
                                     fontSize = 16.sp,
-                                    color = textColor,
                                     maxLines = 1,
                                     modifier = Modifier
                                         .weight(1f)
@@ -110,11 +103,15 @@ fun SettingsScreen(
                                 )
                                 CompactToggle(checked = isJavaScriptEnabled)
                             }
-                            HorizontalDivider(
-                                modifier = Modifier.fillMaxWidth(),
-                                thickness = 1.dp,
-                                color = dividerColor
+
+                            // Clean gap divider cutting edge-to-edge
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(2.dp)
+                                    .background(MaterialTheme.colorScheme.surface)
                             )
+
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -127,7 +124,6 @@ fun SettingsScreen(
                                 Text(
                                     text = "Desktop Site Mode",
                                     fontSize = 16.sp,
-                                    color = textColor,
                                     maxLines = 1,
                                     modifier = Modifier
                                         .weight(1f)
@@ -150,10 +146,11 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 8.dp)
                     )
-                    Surface(
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
-                        color = GroupCardColor,
-                        modifier = Modifier.fillMaxWidth()
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
@@ -168,7 +165,6 @@ fun SettingsScreen(
                                 Text(
                                     text = "Dark Theme",
                                     fontSize = 16.sp,
-                                    color = textColor,
                                     maxLines = 1,
                                     modifier = Modifier
                                         .weight(1f)
@@ -177,11 +173,16 @@ fun SettingsScreen(
                                 )
                                 CompactToggle(checked = isDarkMode)
                             }
-                            HorizontalDivider(
-                                modifier = Modifier.fillMaxWidth(),
-                                thickness = 1.dp,
-                                color = dividerColor
+
+                            // Clean gap divider cutting edge-to-edge
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(2.dp)
+                                    .background(MaterialTheme.colorScheme.surface)
                             )
+
+                            // Accessibility Navigation
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -194,7 +195,6 @@ fun SettingsScreen(
                                 Text(
                                     text = "Accessibility",
                                     fontSize = 16.sp,
-                                    color = textColor,
                                     maxLines = 1,
                                     modifier = Modifier
                                         .weight(1f)
@@ -222,29 +222,31 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 8.dp)
                     )
-                    Surface(
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
-                        color = GroupCardColor,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .clickable { viewModel.clearHistory() }
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = "Clear All History",
-                                fontSize = 16.sp,
-                                color = MaterialTheme.colorScheme.error,
-                                maxLines = 1,
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Row(
                                 modifier = Modifier
-                                    .weight(1f)
-                                    .basicMarquee()
-                            )
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clickable { viewModel.clearHistory() }
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Clear All History",
+                                    fontSize = 16.sp,
+                                    color = MaterialTheme.colorScheme.error,
+                                    maxLines = 1,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .basicMarquee()
+                                )
+                            }
                         }
                     }
                 }

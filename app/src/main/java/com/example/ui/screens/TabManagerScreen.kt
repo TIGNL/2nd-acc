@@ -13,14 +13,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.viewmodel.BrowserViewModel
-
-private val GroupCardColor = Color(0x40404040)
-private val ActiveTabColor = Color(0x70555555)
 
 @Composable
 fun TabManagerScreen(
@@ -30,9 +26,6 @@ fun TabManagerScreen(
 ) {
     val tabs by viewModel.tabs.collectAsState()
     val activeTabId by viewModel.activeTabId.collectAsState()
-    val isDarkMode by viewModel.isDarkMode.collectAsState()
-    val textColor = MaterialTheme.colorScheme.onSurface
-    val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.2f)
 
     Scaffold(
         topBar = {
@@ -61,7 +54,6 @@ fun TabManagerScreen(
                             text = "Open Tabs (${tabs.size})",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
-                            color = textColor,
                             modifier = Modifier.padding(start = 8.dp)
                         )
                     }
@@ -86,10 +78,11 @@ fun TabManagerScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 item {
-                    Surface(
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
-                        color = GroupCardColor,
-                        modifier = Modifier.fillMaxWidth()
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                     ) {
                         Column(modifier = Modifier.fillMaxWidth()) {
                             tabs.forEachIndexed { index, tab ->
@@ -98,7 +91,7 @@ fun TabManagerScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp)
-                                        .background(if (isActive) ActiveTabColor else Color.Transparent)
+                                        .background(if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
                                         .clickable {
                                             viewModel.switchTab(tab.id)
                                             onTabSelected()
@@ -110,8 +103,8 @@ fun TabManagerScreen(
                                     Text(
                                         text = tab.title.ifBlank { "New Tab" },
                                         fontSize = 16.sp,
-                                        color = textColor,
                                         maxLines = 1,
+                                        color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier
                                             .weight(1f)
                                             .basicMarquee()
@@ -125,15 +118,16 @@ fun TabManagerScreen(
                                             Icons.Default.Close,
                                             contentDescription = "Close Tab",
                                             modifier = Modifier.size(18.dp),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                            tint = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
                                 }
                                 if (index < tabs.size - 1) {
-                                    HorizontalDivider(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        thickness = 1.dp,
-                                        color = dividerColor
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(2.dp)
+                                            .background(MaterialTheme.colorScheme.surface)
                                     )
                                 }
                             }
