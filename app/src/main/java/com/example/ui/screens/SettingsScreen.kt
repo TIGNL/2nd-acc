@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -33,6 +33,7 @@ fun SettingsScreen(
     val isDesktopMode by viewModel.isDesktopMode.collectAsState()
     val isDarkMode by viewModel.isDarkMode.collectAsState()
     val textColor = MaterialTheme.colorScheme.onSurface
+    val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.2f)
 
     Scaffold(
         topBar = {
@@ -82,28 +83,18 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 8.dp)
                     )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp)),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = GroupCardColor,
+                        border = BorderStroke(1.dp, dividerColor),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(
-                                topStart = 24.dp,
-                                topEnd = 24.dp,
-                                bottomStart = 0.dp,
-                                bottomEnd = 0.dp
-                            ),
-                            color = GroupCardColor,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) }
-                        ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 modifier = Modifier
-                                    .fillMaxSize()
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) }
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -120,23 +111,16 @@ fun SettingsScreen(
                                 )
                                 CompactToggle(checked = isJavaScriptEnabled)
                             }
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(
-                                topStart = 0.dp,
-                                topEnd = 0.dp,
-                                bottomStart = 24.dp,
-                                bottomEnd = 24.dp
-                            ),
-                            color = GroupCardColor,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleDesktopMode(!isDesktopMode) }
-                        ) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth(),
+                                thickness = 1.dp,
+                                color = dividerColor
+                            )
                             Row(
                                 modifier = Modifier
-                                    .fillMaxSize()
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clickable { viewModel.toggleDesktopMode(!isDesktopMode) }
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -167,28 +151,18 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.padding(start = 8.dp)
                     )
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp)),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = GroupCardColor,
+                        border = BorderStroke(1.dp, dividerColor),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Surface(
-                            shape = RoundedCornerShape(
-                                topStart = 24.dp,
-                                topEnd = 24.dp,
-                                bottomStart = 0.dp,
-                                bottomEnd = 0.dp
-                            ),
-                            color = GroupCardColor,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleDarkMode(!isDarkMode) }
-                        ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
                             Row(
                                 modifier = Modifier
-                                    .fillMaxSize()
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clickable { viewModel.toggleDarkMode(!isDarkMode) }
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -205,25 +179,16 @@ fun SettingsScreen(
                                 )
                                 CompactToggle(checked = isDarkMode)
                             }
-                        }
-
-                        // Accessibility Navigation
-                        Surface(
-                            shape = RoundedCornerShape(
-                                topStart = 0.dp,
-                                topEnd = 0.dp,
-                                bottomStart = 24.dp,
-                                bottomEnd = 24.dp
-                            ),
-                            color = GroupCardColor,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { onOpenAccessibility() }
-                        ) {
+                            HorizontalDivider(
+                                modifier = Modifier.fillMaxWidth(),
+                                thickness = 1.dp,
+                                color = dividerColor
+                            )
                             Row(
                                 modifier = Modifier
-                                    .fillMaxSize()
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clickable { onOpenAccessibility() }
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -262,6 +227,7 @@ fun SettingsScreen(
                     Surface(
                         shape = RoundedCornerShape(24.dp),
                         color = GroupCardColor,
+                        border = BorderStroke(1.dp, dividerColor),
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)

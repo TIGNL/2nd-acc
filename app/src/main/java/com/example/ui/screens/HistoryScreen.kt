@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,7 +29,9 @@ fun HistoryScreen(
     onUrlSelected: (String) -> Unit
 ) {
     val history by viewModel.history.collectAsState()
+    val isDarkMode by viewModel.isDarkMode.collectAsState()
     val textColor = MaterialTheme.colorScheme.onSurface
+    val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.2f)
 
     Scaffold(
         topBar = {
@@ -90,31 +92,19 @@ fun HistoryScreen(
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
                     item {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(24.dp)),
-                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        Surface(
+                            shape = RoundedCornerShape(24.dp),
+                            color = GroupCardColor,
+                            border = BorderStroke(1.dp, dividerColor),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            history.forEachIndexed { index, hist ->
-                                val topRadius = if (index == 0) 24.dp else 0.dp
-                                val bottomRadius = if (index == history.size - 1) 24.dp else 0.dp
-                                Surface(
-                                    shape = RoundedCornerShape(
-                                        topStart = topRadius,
-                                        topEnd = topRadius,
-                                        bottomStart = bottomRadius,
-                                        bottomEnd = bottomRadius
-                                    ),
-                                    color = GroupCardColor,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(48.dp)
-                                        .clickable { onUrlSelected(hist.url) }
-                                ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                history.forEachIndexed { index, hist ->
                                     Row(
                                         modifier = Modifier
-                                            .fillMaxSize()
+                                            .fillMaxWidth()
+                                            .height(48.dp)
+                                            .clickable { onUrlSelected(hist.url) }
                                             .padding(horizontal = 16.dp, vertical = 8.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
@@ -140,6 +130,13 @@ fun HistoryScreen(
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
+                                    }
+                                    if (index < history.size - 1) {
+                                        HorizontalDivider(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            thickness = 1.dp,
+                                            color = dividerColor
+                                        )
                                     }
                                 }
                             }

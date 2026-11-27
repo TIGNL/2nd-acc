@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
@@ -13,7 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,7 +31,9 @@ fun TabManagerScreen(
 ) {
     val tabs by viewModel.tabs.collectAsState()
     val activeTabId by viewModel.activeTabId.collectAsState()
+    val isDarkMode by viewModel.isDarkMode.collectAsState()
     val textColor = MaterialTheme.colorScheme.onSurface
+    val dividerColor = if (isDarkMode) Color.White.copy(alpha = 0.25f) else Color.Black.copy(alpha = 0.2f)
 
     Scaffold(
         topBar = {
@@ -85,35 +87,24 @@ fun TabManagerScreen(
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
                 item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(24.dp)),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    Surface(
+                        shape = RoundedCornerShape(24.dp),
+                        color = GroupCardColor,
+                        border = BorderStroke(1.dp, dividerColor),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        tabs.forEachIndexed { index, tab ->
-                            val isActive = tab.id == activeTabId
-                            val topRadius = if (index == 0) 24.dp else 0.dp
-                            val bottomRadius = if (index == tabs.size - 1) 24.dp else 0.dp
-                            Surface(
-                                shape = RoundedCornerShape(
-                                    topStart = topRadius,
-                                    topEnd = topRadius,
-                                    bottomStart = bottomRadius,
-                                    bottomEnd = bottomRadius
-                                ),
-                                color = if (isActive) ActiveTabColor else GroupCardColor,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable {
-                                        viewModel.switchTab(tab.id)
-                                        onTabSelected()
-                                    }
-                            ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            tabs.forEachIndexed { index, tab ->
+                                val isActive = tab.id == activeTabId
                                 Row(
                                     modifier = Modifier
-                                        .fillMaxSize()
+                                        .fillMaxWidth()
+                                        .height(48.dp)
+                                        .background(if (isActive) ActiveTabColor else Color.Transparent)
+                                        .clickable {
+                                            viewModel.switchTab(tab.id)
+                                            onTabSelected()
+                                        }
                                         .padding(horizontal = 16.dp, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
@@ -139,6 +130,13 @@ fun TabManagerScreen(
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
+                                }
+                                if (index < tabs.size - 1) {
+                                    HorizontalDivider(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        thickness = 1.dp,
+                                        color = dividerColor
+                                    )
                                 }
                             }
                         }
