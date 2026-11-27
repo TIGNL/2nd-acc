@@ -46,6 +46,13 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val _isDarkMode = MutableStateFlow(true)
     val isDarkMode: StateFlow<Boolean> = _isDarkMode.asStateFlow()
 
+    // Accessibility & System Scaling Toggles
+    private val _isFollowSystemFont = MutableStateFlow(false)
+    val isFollowSystemFont: StateFlow<Boolean> = _isFollowSystemFont.asStateFlow()
+
+    private val _isFollowSystemDpi = MutableStateFlow(false)
+    val isFollowSystemDpi: StateFlow<Boolean> = _isFollowSystemDpi.asStateFlow()
+
     fun createNewTab(initialUrl: String = "https://www.google.com") {
         val newTab = TabModel(url = initialUrl, title = "New Tab")
         _tabs.value = _tabs.value + newTab
@@ -130,5 +137,13 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun toggleDarkMode(enabled: Boolean) {
         _isDarkMode.value = enabled
+    }
+
+    fun toggleFollowSystemFont(enabled: Boolean) {
+        _isFollowSystemFont.value = enabled
+    }
+
+    fun toggleFollowSystemDpi(enabled: Boolean) {
+        _isFollowSystemDpi.value = enabled
     }
 }

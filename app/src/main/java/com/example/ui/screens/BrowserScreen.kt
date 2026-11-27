@@ -16,12 +16,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -33,7 +31,8 @@ import com.example.viewmodel.BrowserViewModel
 fun BrowserScreen(
     viewModel: BrowserViewModel,
     onOpenTabs: () -> Unit,
-    onOpenBookmarksHistory: () -> Unit,
+    onOpenBookmarks: () -> Unit,
+    onOpenHistory: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenReaderMode: () -> Unit
 ) {
@@ -41,7 +40,6 @@ fun BrowserScreen(
     val tabs by viewModel.tabs.collectAsState()
     val isJavaScriptEnabled by viewModel.isJavaScriptEnabled.collectAsState()
     val isDesktopMode by viewModel.isDesktopMode.collectAsState()
-    val bookmarks by viewModel.bookmarks.collectAsState()
 
     var urlInput by remember { mutableStateOf(activeTab?.url ?: "") }
     var isEditingUrl by remember { mutableStateOf(false) }
@@ -54,9 +52,6 @@ fun BrowserScreen(
             urlInput = activeTab?.url ?: ""
         }
     }
-
-    val currentUrl = activeTab?.url ?: ""
-    val isBookmarked = bookmarks.any { it.url == currentUrl }
 
     BackHandler(enabled = activeTab?.canGoBack == true) {
         activeTab?.webView?.goBack()
@@ -76,8 +71,8 @@ fun BrowserScreen(
                             onValueChange = { urlInput = it },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(52.dp)
-                                .clip(RoundedCornerShape(28.dp)),
+                                .defaultMinSize(minHeight = 48.dp),
+                            shape = RoundedCornerShape(26.dp),
                             placeholder = { Text("Search or type web address") },
                             singleLine = true,
                             maxLines = 1,
@@ -101,40 +96,10 @@ fun BrowserScreen(
                             ),
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh
-                            ),
-                            trailingIcon = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.End
-                                ) {
-                                    if (urlInput.isNotEmpty()) {
-                                        IconButton(onClick = { urlInput = "" }, modifier = Modifier.size(32.dp)) {
-                                            Icon(Icons.Default.Clear, contentDescription = "Clear URL", modifier = Modifier.size(16.dp))
-                                        }
-                                    }
-                                    IconButton(
-                                        onClick = {
-                                            if (isBookmarked) {
-                                                val bm = bookmarks.find { it.url == currentUrl }
-                                                if (bm != null) viewModel.removeBookmark(bm.id)
-                                            } else {
-                                                viewModel.addBookmark(currentUrl, activeTab?.title ?: currentUrl)
-                                            }
-                                        },
-                                        modifier = Modifier.size(36.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
-                                            contentDescription = "Bookmark",
-                                            tint = if (isBookmarked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                }
-                            }
+                            )
                         )
                     },
                     actions = {
@@ -142,15 +107,9 @@ fun BrowserScreen(
                             IconButton(onClick = { showMenu = true }) {
                                 Icon(Icons.Default.MoreVert, contentDescription = "Menu")
                             }
-                            DropdownMenu(
-                                expanded = showMenu,
-                                onDismissRequest = { showMenu = false },
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(28.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            ) {
+                            DropdownMenu(expanded = showMenu, onDismissRequest = { showMenu = false }) {
                                 DropdownMenuItem(
-                                    text = { Text("New Tab", style = MaterialTheme.typography.bodyLarge) },
+                                    text = { Text("New Tab") },
                                     onClick = {
                                         showMenu = false
                                         viewModel.createNewTab()
@@ -158,15 +117,23 @@ fun BrowserScreen(
                                     leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Bookmarks & History", style = MaterialTheme.typography.bodyLarge) },
+                                    text = { Text("Bookmarks") },
                                     onClick = {
                                         showMenu = false
-                                        onOpenBookmarksHistory()
+                                        onOpenBookmarks()
                                     },
-                                    leadingIcon = { Icon(Icons.Default.Book, contentDescription = null) }
+                                    leadingIcon = { Icon(Icons.Default.Bookmark, contentDescription = null) }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Reader Mode", style = MaterialTheme.typography.bodyLarge) },
+                                    text = { Text("History") },
+                                    onClick = {
+                                        showMenu = false
+                                        onOpenHistory()
+                                    },
+                                    leadingIcon = { Icon(Icons.Default.History, contentDescription = null) }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Reader Mode") },
                                     onClick = {
                                         showMenu = false
                                         onOpenReaderMode()
@@ -174,7 +141,7 @@ fun BrowserScreen(
                                     leadingIcon = { Icon(Icons.Default.Article, contentDescription = null) }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Settings", style = MaterialTheme.typography.bodyLarge) },
+                                    text = { Text("Settings") },
                                     onClick = {
                                         showMenu = false
                                         onOpenSettings()
@@ -192,7 +159,7 @@ fun BrowserScreen(
                         progress = { (activeTab?.progress ?: 0) / 100f },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(3.dp),
+                            .height(2.dp),
                         color = MaterialTheme.colorScheme.primary,
                     )
                 }
@@ -200,14 +167,14 @@ fun BrowserScreen(
         },
         bottomBar = {
             Surface(
-                tonalElevation = 6.dp,
+                tonalElevation = 3.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .navigationBarsPadding()
-                        .height(64.dp)
+                        .height(56.dp)
                         .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
