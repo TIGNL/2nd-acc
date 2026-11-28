@@ -48,22 +48,42 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(
-                            onClick = onBack,
-                            modifier = Modifier.size(32.dp)
-                        ) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", modifier = Modifier.size(24.dp))
-                        }
-                        Text(
-                            text = "Settings",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Medium,
+                        Box(
                             modifier = Modifier
-                                .padding(start = 8.dp)
+                                .width(64.dp)
+                                .fillMaxHeight(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            IconButton(
+                                onClick = onBack,
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", modifier = Modifier.size(24.dp))
+                            }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .width(2.dp)
+                                .fillMaxHeight()
+                                .background(MaterialTheme.colorScheme.surface)
                         )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .padding(horizontal = 16.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            Text(
+                                text = "Settings",
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }
@@ -98,6 +118,7 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
+                                    .height(IntrinsicSize.Min)
                                     .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -145,6 +166,7 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
+                                    .height(IntrinsicSize.Min)
                                     .clickable { viewModel.toggleDesktopMode(!isDesktopMode) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -205,6 +227,7 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
+                                    .height(IntrinsicSize.Min)
                                     .clickable { viewModel.toggleDarkMode(!isDarkMode) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -252,6 +275,7 @@ fun SettingsScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .heightIn(min = 48.dp)
+                                    .height(IntrinsicSize.Min)
                                     .clickable { onOpenAccessibility() },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {

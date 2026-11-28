@@ -45,32 +45,61 @@ fun HistoryScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                            .height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .width(64.dp)
+                                .fillMaxHeight(),
+                            contentAlignment = Alignment.Center
+                        ) {
                             IconButton(
                                 onClick = onBack,
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", modifier = Modifier.size(24.dp))
                             }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .width(2.dp)
+                                .fillMaxHeight()
+                                .background(MaterialTheme.colorScheme.surface)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .padding(horizontal = 16.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
                             Text(
                                 text = "History (${history.size})",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Medium,
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .heightIn(max = 32.dp)
+                                maxLines = 1
                             )
                         }
                         if (history.isNotEmpty()) {
-                            IconButton(
-                                onClick = { viewModel.clearHistory() },
-                                modifier = Modifier.size(32.dp)
+                            Box(
+                                modifier = Modifier
+                                    .width(2.dp)
+                                    .fillMaxHeight()
+                                    .background(MaterialTheme.colorScheme.surface)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .width(64.dp)
+                                    .fillMaxHeight(),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Default.Delete, contentDescription = "Clear History", modifier = Modifier.size(20.dp))
+                                IconButton(
+                                    onClick = { viewModel.clearHistory() },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(Icons.Default.Delete, contentDescription = "Clear History", modifier = Modifier.size(20.dp))
+                                }
                             }
                         }
                     }
@@ -107,26 +136,43 @@ fun HistoryScreen(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .heightIn(min = 48.dp)
-                                            .clickable { onUrlSelected(hist.url) }
-                                            .padding(horizontal = 16.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                            .height(IntrinsicSize.Min)
+                                            .clickable { onUrlSelected(hist.url) },
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(
-                                            text = hist.title.ifBlank { hist.url },
-                                            fontSize = 12.sp,
-                                            lineHeight = 16.sp,
-                                            maxLines = 1,
+                                        Box(
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .basicMarquee()
-                                                .padding(top = 16.dp, bottom = 16.dp, end = 16.dp)
-                                        )
-                                        IconButton(
-                                            onClick = { viewModel.deleteHistory(hist.id) },
-                                            modifier = Modifier.size(32.dp)
+                                                .padding(16.dp),
+                                            contentAlignment = Alignment.CenterStart
                                         ) {
-                                            Icon(Icons.Default.Delete, contentDescription = "Delete item", modifier = Modifier.size(18.dp))
+                                            Text(
+                                                text = hist.title.ifBlank { hist.url },
+                                                fontSize = 12.sp,
+                                                lineHeight = 16.sp,
+                                                maxLines = 1,
+                                                modifier = Modifier
+                                                    .basicMarquee()
+                                            )
+                                        }
+                                        Box(
+                                            modifier = Modifier
+                                                .width(2.dp)
+                                                .fillMaxHeight()
+                                                .background(MaterialTheme.colorScheme.surface)
+                                        )
+                                        Box(
+                                            modifier = Modifier
+                                                .width(64.dp)
+                                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            IconButton(
+                                                onClick = { viewModel.deleteHistory(hist.id) },
+                                                modifier = Modifier.size(32.dp)
+                                            ) {
+                                                Icon(Icons.Default.Delete, contentDescription = "Delete item", modifier = Modifier.size(18.dp))
+                                            }
                                         }
                                     }
                                     if (index < history.size - 1) {

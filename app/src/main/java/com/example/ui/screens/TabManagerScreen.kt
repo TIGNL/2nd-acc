@@ -46,31 +46,60 @@ fun TabManagerScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(48.dp)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                            .height(IntrinsicSize.Min),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .width(64.dp)
+                                .fillMaxHeight(),
+                            contentAlignment = Alignment.Center
+                        ) {
                             IconButton(
                                 onClick = onBack,
                                 modifier = Modifier.size(32.dp)
                             ) {
                                 Icon(Icons.Default.Close, contentDescription = "Close Tab Manager", modifier = Modifier.size(24.dp))
                             }
+                        }
+                        Box(
+                            modifier = Modifier
+                                .width(2.dp)
+                                .fillMaxHeight()
+                                .background(MaterialTheme.colorScheme.surface)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .padding(horizontal = 16.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
                             Text(
                                 text = "Open Tabs (${tabs.size})",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Medium,
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .heightIn(max = 32.dp)
+                                maxLines = 1
                             )
                         }
-                        FilledTonalIconButton(
-                            onClick = { viewModel.createNewTab() },
-                            modifier = Modifier.size(32.dp)
+                        Box(
+                            modifier = Modifier
+                                .width(2.dp)
+                                .fillMaxHeight()
+                                .background(MaterialTheme.colorScheme.surface)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(64.dp)
+                                .fillMaxHeight(),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Icon(Icons.Default.Add, contentDescription = "New Tab", modifier = Modifier.size(18.dp))
+                            IconButton(
+                                onClick = { viewModel.createNewTab() },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(Icons.Default.Add, contentDescription = "New Tab", modifier = Modifier.size(20.dp))
+                            }
                         }
                     }
                 }
@@ -102,36 +131,53 @@ fun TabManagerScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = 48.dp)
+                                        .height(IntrinsicSize.Min)
                                         .background(if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
                                         .clickable {
                                             viewModel.switchTab(tab.id)
                                             onTabSelected()
-                                        }
-                                        .padding(horizontal = 16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                        },
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text(
-                                        text = tab.title.ifBlank { "New Tab" },
-                                        fontSize = 12.sp,
-                                        lineHeight = 16.sp,
-                                        maxLines = 1,
-                                        color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                    Box(
                                         modifier = Modifier
                                             .weight(1f)
-                                            .basicMarquee()
-                                            .padding(top = 16.dp, bottom = 16.dp, end = 16.dp)
-                                    )
-                                    IconButton(
-                                        onClick = { viewModel.closeTab(tab.id) },
-                                        modifier = Modifier.size(32.dp)
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.CenterStart
                                     ) {
-                                        Icon(
-                                            Icons.Default.Close,
-                                            contentDescription = "Close Tab",
-                                            modifier = Modifier.size(18.dp),
-                                            tint = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                        Text(
+                                            text = tab.title.ifBlank { "New Tab" },
+                                            fontSize = 12.sp,
+                                            lineHeight = 16.sp,
+                                            maxLines = 1,
+                                            color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier
+                                                .basicMarquee()
                                         )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .width(2.dp)
+                                            .fillMaxHeight()
+                                            .background(if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface)
+                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .width(64.dp)
+                                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        IconButton(
+                                            onClick = { viewModel.closeTab(tab.id) },
+                                            modifier = Modifier.size(32.dp)
+                                        ) {
+                                            Icon(
+                                                Icons.Default.Close,
+                                                contentDescription = "Close Tab",
+                                                modifier = Modifier.size(18.dp),
+                                                tint = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
                                     }
                                 }
                                 if (index < tabs.size - 1) {
