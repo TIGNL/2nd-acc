@@ -25,7 +25,7 @@ class MainActivity : ComponentActivity() {
             val viewModel: BrowserViewModel = viewModel()
             val isDarkMode by viewModel.isDarkMode.collectAsState()
             val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
-            val customFontScale by viewModel.customFontScale.collectAsState()
+            val customFontSizeSp by viewModel.customFontSizeSp.collectAsState()
             val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
 
             // 1. Density Normalization based on 360dp design width baseline (Huawei Y9 Prime standard)
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
 
             val currentSystemDensity = LocalDensity.current
             val activeDensity = if (isFollowSystemDpi) currentSystemDensity.density else targetDensity
-            val activeFontScale = if (isFollowSystemFont) currentSystemDensity.fontScale else customFontScale
+            val activeFontScale = if (isFollowSystemFont) currentSystemDensity.fontScale else (customFontSizeSp / 16.0f)
 
             val customDensity = remember(activeDensity, activeFontScale) {
                 Density(density = activeDensity, fontScale = activeFontScale)

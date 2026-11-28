@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
+import kotlin.math.roundToInt
 
 @Composable
 fun AccessibilityScreen(
@@ -24,7 +25,7 @@ fun AccessibilityScreen(
     onBack: () -> Unit
 ) {
     val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
-    val customFontScale by viewModel.customFontScale.collectAsState()
+    val customFontSizeSp by viewModel.customFontSizeSp.collectAsState()
     val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
 
     Scaffold(
@@ -137,23 +138,29 @@ fun AccessibilityScreen(
                                     .padding(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
+                                val fontSizes = listOf(6f, 8f, 10f, 12f, 16f, 20f, 24f)
+                                val currentIndex = fontSizes.indexOf(fontSizes.minByOrNull { kotlin.math.abs(it - customFontSizeSp) } ?: 16f).coerceAtLeast(0)
+
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        text = "Text Size Scale",
+                                        text = "Text Size",
                                         fontSize = 12.sp,
                                         lineHeight = 16.sp
                                     )
-                                    Text("${(customFontScale * 100).toInt()}%", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
+                                    Text("${customFontSizeSp.toInt()} sp", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
                                 }
                                 Slider(
-                                    value = customFontScale,
-                                    onValueChange = { viewModel.setCustomFontScale(it) },
-                                    valueRange = 0.5f..2.0f,
-                                    steps = 15
+                                    value = currentIndex.toFloat(),
+                                    onValueChange = { indexFloat ->
+                                        val index = indexFloat.roundToInt().coerceIn(0, fontSizes.size - 1)
+                                        viewModel.setCustomFontSizeSp(fontSizes[index])
+                                    },
+                                    valueRange = 0f..(fontSizes.size - 1).toFloat(),
+                                    steps = fontSizes.size - 2
                                 )
                             }
 
