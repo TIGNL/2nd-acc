@@ -1,8 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
 
 @Composable
@@ -28,6 +25,7 @@ fun SettingsScreen(
     val isJavaScriptEnabled by viewModel.isJavaScriptEnabled.collectAsState()
     val isDesktopMode by viewModel.isDesktopMode.collectAsState()
     val isDarkMode by viewModel.isDarkMode.collectAsState()
+    val listColors = ListItemDefaults.segmentedColors()
 
     Scaffold(
         topBar = {
@@ -86,97 +84,30 @@ fun SettingsScreen(
                         modifier = Modifier
                             .padding(start = 8.dp)
                     )
-                    Card(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            // Item 1: JavaScript
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) },
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
-                                    Text(
-                                        text = "JavaScript Enabled",
-                                        fontSize = 16.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .basicMarquee()
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .width(2.dp)
-                                        .fillMaxHeight()
-                                        .background(MaterialTheme.colorScheme.surface)
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .width(64.dp)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CompactToggle(checked = isJavaScriptEnabled)
-                                }
-                            }
-
-                            // Clean gap divider cutting edge-to-edge
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(2.dp)
-                                    .background(MaterialTheme.colorScheme.surface)
-                            )
-
-                            // Item 2: Desktop Mode
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleDesktopMode(!isDesktopMode) },
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
-                                    Text(
-                                        text = "Desktop Site Mode",
-                                        fontSize = 16.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .basicMarquee()
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .width(2.dp)
-                                        .fillMaxHeight()
-                                        .background(MaterialTheme.colorScheme.surface)
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .width(64.dp)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CompactToggle(checked = isDesktopMode)
-                                }
-                            }
-                        }
+                        SegmentedListItem(
+                            checked = isJavaScriptEnabled,
+                            onCheckedChange = { viewModel.toggleJavaScript(it) },
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
+                            colors = listColors,
+                            trailingContent = {
+                                Switch(checked = isJavaScriptEnabled, onCheckedChange = null)
+                            },
+                            content = { Text("JavaScript Enabled") }
+                        )
+                        SegmentedListItem(
+                            checked = isDesktopMode,
+                            onCheckedChange = { viewModel.toggleDesktopMode(it) },
+                            shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
+                            colors = listColors,
+                            trailingContent = {
+                                Switch(checked = isDesktopMode, onCheckedChange = null)
+                            },
+                            content = { Text("Desktop Site Mode") }
+                        )
                     }
                 }
             }
@@ -191,103 +122,33 @@ fun SettingsScreen(
                         modifier = Modifier
                             .padding(start = 8.dp)
                     )
-                    Card(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            // Item 3: Dark Theme
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.toggleDarkMode(!isDarkMode) },
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
-                                    Text(
-                                        text = "Dark Theme",
-                                        fontSize = 16.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .basicMarquee()
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .width(2.dp)
-                                        .fillMaxHeight()
-                                        .background(MaterialTheme.colorScheme.surface)
+                        SegmentedListItem(
+                            checked = isDarkMode,
+                            onCheckedChange = { viewModel.toggleDarkMode(it) },
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 2),
+                            colors = listColors,
+                            trailingContent = {
+                                Switch(checked = isDarkMode, onCheckedChange = null)
+                            },
+                            content = { Text("Dark Theme") }
+                        )
+                        SegmentedListItem(
+                            onClick = onOpenAccessibility,
+                            shapes = ListItemDefaults.segmentedShapes(index = 1, count = 2),
+                            colors = listColors,
+                            trailingContent = {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowForward,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                Box(
-                                    modifier = Modifier
-                                        .width(64.dp)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CompactToggle(checked = isDarkMode)
-                                }
-                            }
-
-                            // Clean gap divider cutting edge-to-edge
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(2.dp)
-                                    .background(MaterialTheme.colorScheme.surface)
-                            )
-
-                            // Item 4: Accessibility Navigation
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { onOpenAccessibility() },
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.CenterStart
-                                ) {
-                                    Text(
-                                        text = "Accessibility",
-                                        fontSize = 16.sp,
-                                        maxLines = 1,
-                                        modifier = Modifier
-                                            .basicMarquee()
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .width(2.dp)
-                                        .fillMaxHeight()
-                                        .background(MaterialTheme.colorScheme.surface)
-                                )
-                                Box(
-                                    modifier = Modifier
-                                        .width(64.dp)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        Icons.AutoMirrored.Filled.ArrowForward,
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .size(20.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
+                            },
+                            content = { Text("Accessibility") }
+                        )
                     }
                 }
             }
@@ -302,32 +163,21 @@ fun SettingsScreen(
                         modifier = Modifier
                             .padding(start = 8.dp)
                     )
-                    Card(
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                        verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(48.dp)
-                                    .clickable { viewModel.clearHistory() }
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
+                        SegmentedListItem(
+                            onClick = { viewModel.clearHistory() },
+                            shapes = ListItemDefaults.segmentedShapes(index = 0, count = 1),
+                            colors = listColors,
+                            content = {
                                 Text(
                                     text = "Clear All History",
-                                    fontSize = 16.sp,
-                                    color = MaterialTheme.colorScheme.error,
-                                    maxLines = 1,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .basicMarquee()
+                                    color = MaterialTheme.colorScheme.error
                                 )
                             }
-                        }
+                        )
                     }
                 }
             }

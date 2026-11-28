@@ -1,8 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,7 +13,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.components.CompactToggle
 import com.example.viewmodel.BrowserViewModel
 
 @Composable
@@ -26,6 +23,9 @@ fun AccessibilityScreen(
     val isFollowSystemFont by viewModel.isFollowSystemFont.collectAsState()
     val customFontScale by viewModel.customFontScale.collectAsState()
     val isFollowSystemDpi by viewModel.isFollowSystemDpi.collectAsState()
+    val showFontScale = !isFollowSystemFont
+    val itemCount = if (showFontScale) 3 else 2
+    val listColors = ListItemDefaults.segmentedColors()
 
     Scaffold(
         topBar = {
@@ -75,129 +75,61 @@ fun AccessibilityScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                Card(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                 ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        // Option 1: Follow system font size
-                        Row(
+                    // Option 1: Follow system font size
+                    SegmentedListItem(
+                        checked = isFollowSystemFont,
+                        onCheckedChange = { viewModel.toggleFollowSystemFont(it) },
+                        shapes = ListItemDefaults.segmentedShapes(index = 0, count = itemCount),
+                        colors = listColors,
+                        trailingContent = {
+                            Switch(checked = isFollowSystemFont, onCheckedChange = null)
+                        },
+                        content = { Text("Follow system font size") }
+                    )
+
+                    // Option 2: Custom Font Scale Slider (active when not following system font)
+                    if (showFontScale) {
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleFollowSystemFont(!isFollowSystemFont) },
-                            verticalAlignment = Alignment.CenterVertically
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.CenterStart
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(
-                                    text = "Follow system font size",
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
-                                    modifier = Modifier
-                                        .basicMarquee()
-                                )
+                                Text("Text Size Scale", fontSize = 16.sp)
+                                Text("${(customFontScale * 100).toInt()}%", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
                             }
-                            Box(
-                                modifier = Modifier
-                                    .width(2.dp)
-                                    .fillMaxHeight()
-                                    .background(MaterialTheme.colorScheme.surface)
+                            Slider(
+                                value = customFontScale,
+                                onValueChange = { viewModel.setCustomFontScale(it) },
+                                valueRange = 0.5f..2.0f,
+                                steps = 15
                             )
-                            Box(
-                                modifier = Modifier
-                                    .width(64.dp)
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CompactToggle(checked = isFollowSystemFont)
-                            }
-                        }
-
-                        // Clean gap divider cutting edge-to-edge
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(2.dp)
-                                .background(MaterialTheme.colorScheme.surface)
-                        )
-
-                        // Option 2: Custom Font Scale Slider (active when not following system font)
-                        if (!isFollowSystemFont) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text("Text Size Scale", fontSize = 16.sp)
-                                    Text("${(customFontScale * 100).toInt()}%", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
-                                }
-                                Slider(
-                                    value = customFontScale,
-                                    onValueChange = { viewModel.setCustomFontScale(it) },
-                                    valueRange = 0.5f..2.0f,
-                                    steps = 15
-                                )
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(2.dp)
-                                    .background(MaterialTheme.colorScheme.surface)
-                            )
-                        }
-
-                        // Option 3: Follow system DPI & resolution
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clickable { viewModel.toggleFollowSystemDpi(!isFollowSystemDpi) },
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.CenterStart
-                            ) {
-                                Text(
-                                    text = "Follow system DPI & resolution",
-                                    fontSize = 16.sp,
-                                    maxLines = 1,
-                                    modifier = Modifier
-                                        .basicMarquee()
-                                )
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .width(2.dp)
-                                    .fillMaxHeight()
-                                    .background(MaterialTheme.colorScheme.surface)
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .width(64.dp)
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CompactToggle(checked = isFollowSystemDpi)
-                            }
                         }
                     }
+
+                    // Option 3: Follow system DPI & resolution
+                    SegmentedListItem(
+                        checked = isFollowSystemDpi,
+                        onCheckedChange = { viewModel.toggleFollowSystemDpi(it) },
+                        shapes = ListItemDefaults.segmentedShapes(
+                            index = if (showFontScale) 2 else 1,
+                            count = itemCount
+                        ),
+                        colors = listColors,
+                        trailingContent = {
+                            Switch(checked = isFollowSystemDpi, onCheckedChange = null)
+                        },
+                        content = { Text("Follow system DPI & resolution") }
+                    )
                 }
             }
         }
