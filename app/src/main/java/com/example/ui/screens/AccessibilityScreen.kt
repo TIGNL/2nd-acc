@@ -45,7 +45,7 @@ fun AccessibilityScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .defaultMinSize(minHeight = 48.dp)
+                            .height(48.dp)
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -86,7 +86,7 @@ fun AccessibilityScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .defaultMinSize(minHeight = 48.dp)
+                                .height(48.dp)
                                 .clickable { viewModel.toggleFollowSystemFont(!isFollowSystemFont) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -164,7 +164,7 @@ fun AccessibilityScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .defaultMinSize(minHeight = 48.dp)
+                                .height(48.dp)
                                 .clickable { viewModel.toggleFollowSystemDpi(!isFollowSystemDpi) },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
