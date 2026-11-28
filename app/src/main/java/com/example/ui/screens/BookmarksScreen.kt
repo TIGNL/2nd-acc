@@ -1,6 +1,8 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -12,7 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.viewmodel.BrowserViewModel
@@ -83,34 +84,49 @@ fun BookmarksScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item {
-                        Column(
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
+                            shape = RoundedCornerShape(24.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                         ) {
-                            bookmarks.forEachIndexed { index, bm ->
-                                SegmentedListItem(
-                                    onClick = { onUrlSelected(bm.url) },
-                                    shapes = ListItemDefaults.segmentedShapes(
-                                        index = index,
-                                        count = bookmarks.size
-                                    ),
-                                    colors = ListItemDefaults.segmentedColors(),
-                                    trailingContent = {
+                            Column(modifier = Modifier.fillMaxWidth()) {
+                                bookmarks.forEachIndexed { index, bm ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(48.dp)
+                                            .clickable { onUrlSelected(bm.url) }
+                                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = bm.title.ifBlank { bm.url },
+                                            fontSize = 16.sp,
+                                            maxLines = 1,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .heightIn(max = 32.dp)
+                                                .basicMarquee()
+                                                .padding(end = 8.dp)
+                                        )
                                         IconButton(
                                             onClick = { viewModel.removeBookmark(bm.id) },
                                             modifier = Modifier.size(32.dp)
                                         ) {
                                             Icon(Icons.Default.Delete, contentDescription = "Delete Bookmark", modifier = Modifier.size(18.dp))
                                         }
-                                    },
-                                    content = {
-                                        Text(
-                                            text = bm.title.ifBlank { bm.url },
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
+                                    }
+                                    if (index < bookmarks.size - 1) {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(2.dp)
+                                                .background(MaterialTheme.colorScheme.surface)
                                         )
                                     }
-                                )
+                                }
                             }
                         }
                     }
