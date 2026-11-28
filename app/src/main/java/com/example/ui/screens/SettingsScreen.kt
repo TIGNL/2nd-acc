@@ -97,19 +97,20 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        .padding(16.dp),
                                     contentAlignment = Alignment.CenterStart
                                 ) {
                                     Text(
                                         text = "JavaScript Enabled",
-                                        fontSize = 16.sp,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
                                         maxLines = 1,
                                         modifier = Modifier
                                             .basicMarquee()
@@ -143,19 +144,20 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { viewModel.toggleDesktopMode(!isDesktopMode) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        .padding(16.dp),
                                     contentAlignment = Alignment.CenterStart
                                 ) {
                                     Text(
                                         text = "Desktop Site Mode",
-                                        fontSize = 16.sp,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
                                         maxLines = 1,
                                         modifier = Modifier
                                             .basicMarquee()
@@ -202,19 +204,20 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { viewModel.toggleDarkMode(!isDarkMode) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        .padding(16.dp),
                                     contentAlignment = Alignment.CenterStart
                                 ) {
                                     Text(
                                         text = "Dark Theme",
-                                        fontSize = 16.sp,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
                                         maxLines = 1,
                                         modifier = Modifier
                                             .basicMarquee()
@@ -248,19 +251,20 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { onOpenAccessibility() },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .weight(1f)
-                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                        .padding(16.dp),
                                     contentAlignment = Alignment.CenterStart
                                 ) {
                                     Text(
                                         text = "Accessibility",
-                                        fontSize = 16.sp,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
                                         maxLines = 1,
                                         modifier = Modifier
                                             .basicMarquee()
@@ -312,14 +316,15 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { viewModel.clearHistory() }
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    .padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     text = "Clear All History",
-                                    fontSize = 16.sp,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     color = MaterialTheme.colorScheme.error,
                                     maxLines = 1,
                                     modifier = Modifier

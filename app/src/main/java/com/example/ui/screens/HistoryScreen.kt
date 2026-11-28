@@ -106,21 +106,21 @@ fun HistoryScreen(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(48.dp)
+                                            .heightIn(min = 48.dp)
                                             .clickable { onUrlSelected(hist.url) }
-                                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                                            .padding(horizontal = 16.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
                                             text = hist.title.ifBlank { hist.url },
-                                            fontSize = 16.sp,
+                                            fontSize = 12.sp,
+                                            lineHeight = 16.sp,
                                             maxLines = 1,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .heightIn(max = 32.dp)
                                                 .basicMarquee()
-                                                .padding(end = 8.dp)
+                                                .padding(top = 16.dp, bottom = 16.dp, end = 16.dp)
                                         )
                                         IconButton(
                                             onClick = { viewModel.deleteHistory(hist.id) },
