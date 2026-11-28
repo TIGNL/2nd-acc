@@ -101,7 +101,7 @@ fun TabManagerScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(48.dp)
+                                        .heightIn(min = 48.dp)
                                         .background(if (isActive) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh)
                                         .clickable {
                                             viewModel.switchTab(tab.id)
@@ -119,7 +119,6 @@ fun TabManagerScreen(
                                         color = if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                                         modifier = Modifier
                                             .weight(1f)
-                                            .heightIn(max = 16.dp)
                                             .basicMarquee()
                                             .padding(top = 16.dp, bottom = 16.dp, end = 16.dp)
                                     )

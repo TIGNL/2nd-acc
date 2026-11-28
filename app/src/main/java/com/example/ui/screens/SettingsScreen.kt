@@ -97,7 +97,7 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { viewModel.toggleJavaScript(!isJavaScriptEnabled) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -144,7 +144,7 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { viewModel.toggleDesktopMode(!isDesktopMode) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -204,7 +204,7 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { viewModel.toggleDarkMode(!isDarkMode) },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -251,7 +251,7 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { onOpenAccessibility() },
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
@@ -316,7 +316,7 @@ fun SettingsScreen(
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(48.dp)
+                                    .heightIn(min = 48.dp)
                                     .clickable { viewModel.clearHistory() }
                                     .padding(16.dp),
                                 verticalAlignment = Alignment.CenterVertically

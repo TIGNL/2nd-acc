@@ -106,7 +106,7 @@ fun HistoryScreen(
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .height(48.dp)
+                                            .heightIn(min = 48.dp)
                                             .clickable { onUrlSelected(hist.url) }
                                             .padding(horizontal = 16.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -119,7 +119,6 @@ fun HistoryScreen(
                                             maxLines = 1,
                                             modifier = Modifier
                                                 .weight(1f)
-                                                .heightIn(max = 16.dp)
                                                 .basicMarquee()
                                                 .padding(top = 16.dp, bottom = 16.dp, end = 16.dp)
                                         )
