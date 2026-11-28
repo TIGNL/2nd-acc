@@ -93,12 +93,13 @@ fun AccessibilityScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    .padding(16.dp),
                                 contentAlignment = Alignment.CenterStart
                             ) {
                                 Text(
                                     text = "Follow system font size",
-                                    fontSize = 16.sp,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     maxLines = 1,
                                     modifier = Modifier
                                         .basicMarquee()
@@ -141,7 +142,11 @@ fun AccessibilityScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Text("Text Size Scale", fontSize = 16.sp)
+                                    Text(
+                                        text = "Text Size Scale",
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp
+                                    )
                                     Text("${(customFontScale * 100).toInt()}%", fontSize = 14.sp, color = MaterialTheme.colorScheme.primary)
                                 }
                                 Slider(
@@ -171,12 +176,13 @@ fun AccessibilityScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                    .padding(16.dp),
                                 contentAlignment = Alignment.CenterStart
                             ) {
                                 Text(
                                     text = "Follow system DPI & resolution",
-                                    fontSize = 16.sp,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     maxLines = 1,
                                     modifier = Modifier
                                         .basicMarquee()
