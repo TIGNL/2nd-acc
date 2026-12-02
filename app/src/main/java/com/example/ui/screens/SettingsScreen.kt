@@ -296,12 +296,6 @@ fun SettingsScreen(
                                 }
                                 Box(
                                     modifier = Modifier
-                                        .width(2.dp)
-                                        .fillMaxHeight()
-                                        .background(MaterialTheme.colorScheme.surface)
-                                )
-                                Box(
-                                    modifier = Modifier
                                         .width(64.dp)
                                         .padding(horizontal = 16.dp, vertical = 8.dp),
                                     contentAlignment = Alignment.Center
